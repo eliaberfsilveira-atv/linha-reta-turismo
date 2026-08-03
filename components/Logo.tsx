@@ -3,8 +3,9 @@
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 
+// ?v=2 força o CDN/Next a buscar a versão nova (mesma URL, arquivo atualizado)
 const LOGO_URL =
-  'https://dibikpzfbcaedlmsocji.supabase.co/storage/v1/object/public/media/logo%20linha%20reta.png'
+  'https://dibikpzfbcaedlmsocji.supabase.co/storage/v1/object/public/media/logo%20linha%20reta.png?v=2'
 
 type Props = {
   size?: number
@@ -12,24 +13,18 @@ type Props = {
   className?: string
   animate?: boolean
 
-  /** Zoom para cortar as margens transparentes do PNG. Ajuste fino: 1.2 – 1.6 */
+  /** Logo já vem recortada — scale 1. Ajuste só se sobrar/faltar borda. */
   scale?: number
   offsetX?: number
   offsetY?: number
 
   /**
-   * Fundo atrás da logo para dar contraste sobre a barra escura.
-   *  'none'  → sem fundo
-   *  'frost' → vidro fosco (branco translúcido + blur) — recomendado
-   *  'solid' → disco claro sólido (contraste máximo)
-   *  'glow'  → halo suave difuso
+   * Fundo atrás da logo para contraste sobre a barra escura.
+   *  'none' | 'frost' (vidro fosco) | 'solid' | 'glow'
    */
   backdrop?: 'none' | 'frost' | 'solid' | 'glow'
-  /** Opacidade do fundo (0–1). Aumente se a logo ainda some. */
   backdropOpacity?: number
-  /** Cor do fundo. Padrão branco. Pode usar o sand da marca: '248,244,234' */
   backdropRGB?: string
-  /** Quanto o disco extrapola a logo, em px (cria a "moldura"). */
   backdropPadding?: number
 }
 
@@ -38,7 +33,7 @@ export default function Logo({
   variant = 'light',
   className = '',
   animate = true,
-  scale = 1.32,
+  scale = 1,
   offsetX = 0,
   offsetY = 0,
   backdrop = 'frost',
@@ -72,15 +67,10 @@ export default function Logo({
 
   const inner = (
     <div className="relative inline-flex items-center justify-center" style={{ width: discSize, height: discSize }}>
-      {/* Fundo (disco) */}
       {backdrop !== 'none' && (
-        <div
-          className="absolute inset-0 rounded-full pointer-events-none"
-          style={backdropStyle}
-        />
+        <div className="absolute inset-0 rounded-full pointer-events-none" style={backdropStyle} />
       )}
 
-      {/* Logo */}
       <div
         className={`relative overflow-hidden rounded-full ${className}`}
         style={{ width: size, height: size }}
