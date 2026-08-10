@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { name, email, phone, message, destination_id, source } = parsed.data
-    const supabase = createAdminClient()
+    const supabase = await createAdminClient()
 
     // Salva lead no banco
     const { data: lead, error } = await supabase

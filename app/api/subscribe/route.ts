@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { email, name, source } = parsed.data
-    const supabase = createAdminClient()
+    const supabase = await createAdminClient()
 
     // Upsert — se já existia e desinscreveu, reincreve
     const { data: subscriber, error } = await supabase
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
     await sendWelcomeEmail({
       email,
       name,
-      unsubscribeToken: subscriber.unsubscribe_token,
+      unsubscribeToken: subscriber.unsubscribe_token ?? '',
     }).catch(console.error)
 
     return NextResponse.json({ success: true }, { status: 201 })

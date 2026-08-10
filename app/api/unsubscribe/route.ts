@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(new URL('/unsubscribe?error=token_missing', req.url))
   }
 
-  const supabase = createAdminClient()
+  const supabase = await createAdminClient()
 
   const { data, error } = await supabase
     .from('subscribers')
