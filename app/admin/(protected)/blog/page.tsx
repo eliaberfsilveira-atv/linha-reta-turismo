@@ -80,7 +80,7 @@ export default async function AdminBlogPage() {
                     <td className="px-6 py-4 text-gray-500 text-xs">
                       {post.published_at
                         ? formatDate(post.published_at)
-                        : formatDate(post.created_at)}
+                        : post.created_at ? formatDate(post.created_at) : '—'}
                     </td>
                     <td className="px-6 py-4 text-right">
                       <Link href={`/admin/blog/${post.id}`}

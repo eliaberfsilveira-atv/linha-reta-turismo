@@ -84,11 +84,11 @@ export default async function DestinoPage({ params }: { params: Promise<{ slug: 
             )}
 
             {/* Galeria */}
-            {d.gallery_urls?.length > 0 && (
+            {(d.gallery_urls?.length ?? 0) > 0 && (
               <div>
                 <h2 className="font-display font-bold text-2xl text-lr-navy mb-4">Galeria</h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {d.gallery_urls.map((url: string, i: number) => (
+                  {d.gallery_urls!.map((url: string, i: number) => (
                     <div key={i} className="relative h-40 rounded-xl overflow-hidden">
                       <Image src={url} alt={`${d.name} ${i + 1}`} fill className="object-cover hover:scale-105 transition-transform duration-300" />
                     </div>
@@ -98,11 +98,11 @@ export default async function DestinoPage({ params }: { params: Promise<{ slug: 
             )}
 
             {/* Destaques */}
-            {d.highlights?.length > 0 && (
+            {(d.highlights?.length ?? 0) > 0 && (
               <div>
                 <h2 className="font-display font-bold text-2xl text-lr-navy mb-4">Destaques</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {d.highlights.map((h: string, i: number) => (
+                  {d.highlights!.map((h: string, i: number) => (
                     <div key={i} className="flex items-center gap-3 p-4 rounded-xl bg-lr-sky/20">
                       <div className="w-8 h-8 rounded-full bg-lr-ocean/20 flex items-center justify-center shrink-0">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00A7D8" strokeWidth="2.5"><path d="M20 6L9 17l-5-5"/></svg>
@@ -115,11 +115,11 @@ export default async function DestinoPage({ params }: { params: Promise<{ slug: 
             )}
 
             {/* O que está incluído */}
-            {d.includes?.length > 0 && (
+            {(d.includes?.length ?? 0) > 0 && (
               <div>
                 <h2 className="font-display font-bold text-2xl text-lr-navy mb-4">O que está incluído</h2>
                 <ul className="space-y-2">
-                  {d.includes.map((item: string, i: number) => (
+                  {d.includes!.map((item: string, i: number) => (
                     <li key={i} className="flex items-center gap-3 text-lr-ink-soft">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2E8B57" strokeWidth="2.5"><path d="M20 6L9 17l-5-5"/></svg>
                       {item}

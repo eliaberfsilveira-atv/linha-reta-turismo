@@ -47,7 +47,8 @@ export default async function AdminLeadsPage({
     .select('status')
 
   const counts = (allLeads || []).reduce((acc: Record<string, number>, l) => {
-    acc[l.status] = (acc[l.status] || 0) + 1
+    const status = l.status ?? 'new'
+    acc[status] = (acc[status] || 0) + 1
     acc.all = (acc.all || 0) + 1
     return acc
   }, {})

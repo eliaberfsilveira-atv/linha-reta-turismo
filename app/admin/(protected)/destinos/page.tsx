@@ -71,7 +71,7 @@ export default async function AdminDestinosPage() {
                       </div>
                     </td>
                     <td className="px-6 py-4 text-gray-600">
-                      {CATEGORY_LABEL[d.category] || d.category}
+                      {(d.category && CATEGORY_LABEL[d.category]) || d.category}
                     </td>
                     <td className="px-6 py-4 font-semibold text-lr-navy">
                       {d.base_price ? formatPrice(d.base_price) : '—'}

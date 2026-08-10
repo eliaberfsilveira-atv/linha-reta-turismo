@@ -69,7 +69,7 @@ export default async function SubscribersPage() {
                       {s.is_subscribed ? 'Ativo' : 'Inativo'}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-gray-500 text-xs">{formatDate(s.subscribed_at)}</td>
+                  <td className="px-6 py-4 text-gray-500 text-xs">{s.subscribed_at ? formatDate(s.subscribed_at) : '—'}</td>
                 </tr>
               ))}
             </tbody>

@@ -122,9 +122,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <p className="text-gray-400 text-center py-10">Conteúdo não disponível.</p>
         )}
 
-        {post.tags?.length > 0 && (
+        {(post.tags?.length ?? 0) > 0 && (
           <div className="flex flex-wrap gap-2 mt-10 pt-8 border-t border-gray-100">
-            {post.tags.map((tag: string) => (
+            {post.tags!.map((tag: string) => (
               <span key={tag} className="px-3 py-1 rounded-full bg-lr-sand text-lr-ink-soft text-xs font-medium">
                 #{tag}
               </span>

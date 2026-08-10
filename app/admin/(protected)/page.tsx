@@ -74,7 +74,7 @@ async function getData() {
   // Sparklines (últimos 7 dias simplificado)
   const sparkLeads = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(Date.now() - (6 - i) * 86400000).toDateString()
-    return allLeads.filter(l => new Date(l.created_at).toDateString() === d).length
+    return allLeads.filter(l => l.created_at && new Date(l.created_at).toDateString() === d).length
   })
 
   // Leads por dia (30 dias)
@@ -82,7 +82,7 @@ async function getData() {
   for (let i = 29; i >= 0; i--) {
     const d = new Date(Date.now() - i * 86400000)
     const key = d.toISOString().split('T')[0]
-    const count = (leadsBy30d.data || []).filter(l => l.created_at.startsWith(key)).length
+    const count = (leadsBy30d.data || []).filter(l => l.created_at?.startsWith(key)).length
     leadsByDay.push({ date: key.slice(5), count })
   }
 

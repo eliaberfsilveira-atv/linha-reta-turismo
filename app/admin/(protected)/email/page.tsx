@@ -49,7 +49,7 @@ export default async function AdminEmailPage() {
           { label: 'Subscribers ativos', value: totalSubs, icon: '👥', color: '#00A7D8' },
           { label: 'Campanhas enviadas', value: sent,      icon: '✅', color: '#2E8B57' },
           { label: 'Taxa média abertura', value: campaigns.filter(c => c.status === 'sent').length > 0
-              ? Math.round(campaigns.filter(c => c.status === 'sent').reduce((acc, c) => acc + (c.open_count / Math.max(c.recipient_count, 1)), 0) / Math.max(sent, 1) * 100) + '%'
+              ? Math.round(campaigns.filter(c => c.status === 'sent').reduce((acc, c) => acc + ((c.open_count ?? 0) / Math.max(c.recipient_count ?? 0, 1)), 0) / Math.max(sent, 1) * 100) + '%'
               : '—',
             icon: '📊', color: '#FFC247' },
         ].map(stat => (
@@ -97,8 +97,8 @@ export default async function AdminEmailPage() {
             <tbody className="divide-y divide-gray-50">
               {campaigns.map((c) => {
                 const st = STATUS_CONFIG[c.status as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.draft
-                const openRate = c.recipient_count > 0
-                  ? Math.round((c.open_count / c.recipient_count) * 100) + '%'
+                const openRate = (c.recipient_count ?? 0) > 0
+                  ? Math.round(((c.open_count ?? 0) / (c.recipient_count ?? 1)) * 100) + '%'
                   : '—'
                 return (
                   <tr key={c.id} className="hover:bg-gray-50/50 transition-colors">
@@ -115,7 +115,7 @@ export default async function AdminEmailPage() {
                     <td className="px-6 py-4 text-gray-600">{c.recipient_count || '—'}</td>
                     <td className="px-6 py-4 text-gray-600">{openRate}</td>
                     <td className="px-6 py-4 text-gray-500 text-xs">
-                      {c.sent_at ? formatDate(c.sent_at) : formatDate(c.created_at)}
+                      {c.sent_at ? formatDate(c.sent_at) : c.created_at ? formatDate(c.created_at) : '—'}
                     </td>
                     <td className="px-6 py-4 text-right">
                       <Link href={`/admin/email/${c.id}`}
