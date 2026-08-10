@@ -50,7 +50,7 @@ export default function SchemaOrg(props: Props) {
       },
       contactPoint: {
         '@type':            'ContactPoint',
-        telephone:          '+55-81-9121-8178',
+        telephone:          '+55-81-98539-6158',
         contactType:        'customer service',
         availableLanguage:  'Portuguese',
       },

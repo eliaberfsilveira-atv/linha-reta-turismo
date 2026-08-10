@@ -43,7 +43,7 @@ export function formatDate(date: string | Date): string {
 
 // Monta URL do WhatsApp com mensagem
 export function whatsappUrl(message?: string): string {
-  const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '5581912181781'
+  const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '5581985396158'
   const text = encodeURIComponent(
     message || process.env.NEXT_PUBLIC_WHATSAPP_DEFAULT_MSG || 'Olá! Vim pelo site e tenho interesse nos pacotes.'
   )

@@ -3,9 +3,10 @@
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 
-// ?v=2 força o CDN/Next a buscar a versão nova (mesma URL, arquivo atualizado)
+// ?v=N força o CDN/Next a buscar a versão nova (mesma URL, arquivo atualizado)
+// v=3: recomprimido de 4.93MB pra ~87KB (era o que derrubava /_next/image com 500)
 const LOGO_URL =
-  'https://dibikpzfbcaedlmsocji.supabase.co/storage/v1/object/public/media/logo%20linha%20reta.png?v=2'
+  'https://dibikpzfbcaedlmsocji.supabase.co/storage/v1/object/public/media/logo%20linha%20reta.png?v=3'
 
 type Props = {
   size?: number

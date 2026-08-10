@@ -70,7 +70,7 @@ export default function HeroContent() {
           </Magnetic>
           <Magnetic strength={0.2}>
             <a
-              href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '5581912181781'}?text=${encodeURIComponent('Olá! Vim pelo site e quero montar um roteiro personalizado.')}`}
+              href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '5581985396158'}?text=${encodeURIComponent('Olá! Vim pelo site e quero montar um roteiro personalizado.')}`}
               target="_blank" rel="noopener noreferrer"
               className="btn-outline"
             >

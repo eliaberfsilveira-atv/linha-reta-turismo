@@ -63,7 +63,7 @@ export default function PrivacidadePage() {
         </ul>
         <p>
           Para exercer seus direitos, entre em contato pelo WhatsApp{' '}
-          <a href="https://wa.me/5581912181781">+55 81 9121-8178</a> ou pelo email
+          <a href="https://wa.me/5581985396158">+55 81 98539-6158</a> ou pelo email
           contato@linharetaturismo.com.br.
         </p>
 
@@ -98,7 +98,7 @@ export default function PrivacidadePage() {
           Dúvidas sobre esta política? Entre em contato:<br />
           <strong>Linha Reta Turismo</strong><br />
           Recife, Pernambuco, Brasil<br />
-          WhatsApp: <a href="https://wa.me/5581912181781">+55 81 9121-8178</a><br />
+          WhatsApp: <a href="https://wa.me/5581985396158">+55 81 98539-6158</a><br />
           Email: contato@linharetaturismo.com.br
         </p>
       </div>
