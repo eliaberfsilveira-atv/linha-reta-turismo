@@ -144,8 +144,8 @@ export default function BlogEditor({ post, mode }: Props) {
   }
 
   const ToolbarBtn = ({ onClick, active, title, children }: any) => (
-    <button type="button" onClick={onClick} title={title}
-      className={`px-2.5 py-1.5 rounded text-sm font-medium transition-colors ${active ? 'bg-lr-navy text-white' : 'hover:bg-gray-100 text-gray-700'}`}>
+    <button type="button" onClick={onClick} title={title} aria-label={title} aria-pressed={!!active}
+      className={`px-2.5 py-1.5 rounded text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-lr-ocean ${active ? 'bg-lr-navy text-white' : 'hover:bg-gray-100 text-gray-700'}`}>
       {children}
     </button>
   )
@@ -157,16 +157,18 @@ export default function BlogEditor({ post, mode }: Props) {
 
       {/* Título e slug */}
       <div className="bg-white rounded-2xl border border-gray-100 p-6 space-y-4">
+        <label htmlFor="blog-title" className="sr-only">Título do post</label>
         <input
+          id="blog-title"
           value={form.title}
           onChange={handleTitleChange}
           placeholder="Título do post..."
-          className="w-full text-3xl font-display font-extrabold text-lr-navy border-none outline-none placeholder-gray-300"
+          className="w-full text-3xl font-display font-extrabold text-lr-navy border-none placeholder-gray-300 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-lr-ocean"
         />
         <div className="flex items-center gap-2">
-          <span className="text-xs text-gray-400">URL:</span>
-          <input value={form.slug} onChange={e => setForm(f => ({ ...f, slug: e.target.value }))}
-            className="flex-1 text-xs text-lr-ocean border-b border-dashed border-gray-200 outline-none pb-0.5" />
+          <label htmlFor="blog-slug" className="text-xs text-gray-400">URL:</label>
+          <input id="blog-slug" value={form.slug} onChange={e => setForm(f => ({ ...f, slug: e.target.value }))}
+            className="flex-1 text-xs text-lr-ocean border-b border-dashed border-gray-200 pb-0.5 outline-none focus-visible:ring-2 focus-visible:ring-lr-ocean rounded" />
         </div>
       </div>
 

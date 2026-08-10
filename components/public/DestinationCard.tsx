@@ -24,11 +24,15 @@ export default function DestinationCard({ d }: { d: Destination }) {
 
   return (
     <Tilt3D className="h-full">
-    <Link href={`/destinos/${d.slug}`}
-      className="group block rounded-2xl overflow-hidden bg-white shadow-sm transition-all duration-300 hover:shadow-2xl hover:-translate-y-1.5"
+    <div
+      className="group relative rounded-2xl overflow-hidden bg-white shadow-sm transition-all duration-300 hover:shadow-2xl hover:-translate-y-1.5"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
+      {/* Link cobre o card inteiro; o botão de WhatsApp fica fora dele (não pode haver <button> dentro de <a>) */}
+      <Link href={`/destinos/${d.slug}`} className="absolute inset-0 z-0" aria-label={`Ver detalhes de ${d.name}`} />
+
+      <div className="relative pointer-events-none">
       {/* Imagem */}
       <div className="relative h-56 overflow-hidden">
         {d.cover_image_url ? (
@@ -51,7 +55,7 @@ export default function DestinationCard({ d }: { d: Destination }) {
         <div className="absolute top-3 left-3 flex gap-2">
           <span className="px-2 py-0.5 rounded-full text-[10px] font-bold text-white"
             style={{ background: 'rgba(0,58,93,0.85)' }}>
-            {CATEGORY_LABELS[d.category] || d.category}
+            {(d.category && CATEGORY_LABELS[d.category]) || d.category}
           </span>
         </div>
 
@@ -80,8 +84,8 @@ export default function DestinationCard({ d }: { d: Destination }) {
             )}
           </div>
           <button
-            onClick={e => { e.preventDefault(); window.open(waUrl, '_blank') }}
-            className="mt-2 w-full flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-bold transition-all hover:brightness-110"
+            onClick={e => { e.preventDefault(); e.stopPropagation(); window.open(waUrl, '_blank') }}
+            className="relative z-10 pointer-events-auto mt-2 w-full flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-bold transition-all hover:brightness-110"
             style={{ background: '#25D366', color: 'white' }}>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.124.557 4.118 1.529 5.845L.057 23.571a.5.5 0 00.613.613l5.726-1.472A11.946 11.946 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.82 9.82 0 01-5.003-1.37l-.358-.214-3.713.955.972-3.606-.233-.371A9.818 9.818 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/></svg>
             Consultar no WhatsApp
@@ -110,7 +114,8 @@ export default function DestinationCard({ d }: { d: Destination }) {
           </div>
         </div>
       </div>
-    </Link>
+      </div>
+    </div>
     </Tilt3D>
   )
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import Logo from '@/components/Logo'
@@ -53,6 +53,7 @@ export default function AdminLoginPage() {
   const [shake,    setShake]    = useState(false)
   const router   = useRouter()
   const supabase = createClient()
+  const reducedMotion = useReducedMotion()
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
@@ -82,22 +83,22 @@ export default function AdminLoginPage() {
           className="absolute rounded-full"
           style={{ width: 600, height: 600, top: '10%', left: '-10%',
             background: 'radial-gradient(circle, rgba(0,167,216,0.12) 0%, transparent 70%)' }}
-          animate={{ scale: [1, 1.15, 1], opacity: [0.6, 1, 0.6] }}
-          transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+          animate={reducedMotion ? { opacity: 0.8 } : { scale: [1, 1.15, 1], opacity: [0.6, 1, 0.6] }}
+          transition={reducedMotion ? { duration: 0 } : { duration: 7, repeat: Infinity, ease: 'easeInOut' }}
         />
         <motion.div
           className="absolute rounded-full"
           style={{ width: 500, height: 500, bottom: '5%', right: '-5%',
             background: 'radial-gradient(circle, rgba(255,194,71,0.08) 0%, transparent 70%)' }}
-          animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0.9, 0.5] }}
-          transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
+          animate={reducedMotion ? { opacity: 0.7 } : { scale: [1, 1.2, 1], opacity: [0.5, 0.9, 0.5] }}
+          transition={reducedMotion ? { duration: 0 } : { duration: 9, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
         />
         <motion.div
           className="absolute rounded-full"
           style={{ width: 350, height: 350, top: '40%', right: '20%',
             background: 'radial-gradient(circle, rgba(0,167,216,0.07) 0%, transparent 70%)' }}
-          animate={{ scale: [1, 1.3, 1], opacity: [0.3, 0.7, 0.3] }}
-          transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut', delay: 4 }}
+          animate={reducedMotion ? { opacity: 0.5 } : { scale: [1, 1.3, 1], opacity: [0.3, 0.7, 0.3] }}
+          transition={reducedMotion ? { duration: 0 } : { duration: 11, repeat: Infinity, ease: 'easeInOut', delay: 4 }}
         />
       </div>
 
@@ -106,18 +107,20 @@ export default function AdminLoginPage() {
         {[0, 1, 2].map(i => (
           <motion.svg key={i} className="absolute bottom-0 w-full" viewBox="0 0 1440 120" preserveAspectRatio="none"
             style={{ opacity: 0.08 + i * 0.04 }}
-            animate={{ x: [0, i % 2 === 0 ? -40 : 40, 0] }}
-            transition={{ duration: 12 + i * 3, repeat: Infinity, ease: 'easeInOut' }}>
+            animate={reducedMotion ? {} : { x: [0, i % 2 === 0 ? -40 : 40, 0] }}
+            transition={reducedMotion ? { duration: 0 } : { duration: 12 + i * 3, repeat: Infinity, ease: 'easeInOut' }}>
             <path d={`M0 ${60 + i * 10} Q360 ${20 + i * 8} 720 ${50 + i * 10} T1440 ${30 + i * 8} L1440 120 L0 120 Z`}
               fill="#00A7D8" />
           </motion.svg>
         ))}
       </div>
 
-      {/* Partículas flutuantes */}
-      <div className="absolute inset-0 pointer-events-none">
-        {PARTICLES.map(p => <Particle key={p.id} {...p} />)}
-      </div>
+      {/* Partículas flutuantes — desativadas se o usuário pediu menos movimento */}
+      {!reducedMotion && (
+        <div className="absolute inset-0 pointer-events-none">
+          {PARTICLES.map(p => <Particle key={p.id} {...p} />)}
+        </div>
+      )}
 
       {/* Linha de grade sutil */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.025]"
@@ -155,7 +158,7 @@ export default function AdminLoginPage() {
               className="text-center mt-4"
             >
               <div className="font-display font-extrabold text-2xl text-white tracking-tight">Painel Admin</div>
-              <div className="text-white/40 text-xs mt-1 tracking-wider">LINHA RETA TURISMO</div>
+              <div className="text-white/60 text-xs mt-1 tracking-wider">LINHA RETA TURISMO</div>
             </motion.div>
           </div>
 
@@ -168,48 +171,37 @@ export default function AdminLoginPage() {
             className="space-y-4"
           >
             <div>
-              <label className="block text-xs font-bold text-white/50 uppercase tracking-widest mb-2">
+              <label htmlFor="admin-login-email" className="block text-xs font-bold text-white/50 uppercase tracking-widest mb-2">
                 Email
               </label>
               <input
+                id="admin-login-email"
                 type="email" required
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 placeholder="contato@linharetaturismo.com.br"
-                className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all"
-                style={{
-                  background:  'rgba(255,255,255,0.06)',
-                  border:      '1px solid rgba(255,255,255,0.12)',
-                  color:       'white',
-                }}
-                onFocus={e => e.target.style.border = '1px solid rgba(0,167,216,0.6)'}
-                onBlur={e => e.target.style.border = '1px solid rgba(255,255,255,0.12)'}
+                className="w-full px-4 py-3 rounded-xl text-sm bg-white/[0.06] border border-white/[0.12] text-white transition-all outline-none focus:border-lr-ocean/60 focus:ring-2 focus:ring-lr-ocean/50"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-white/50 uppercase tracking-widest mb-2">
+              <label htmlFor="admin-login-password" className="block text-xs font-bold text-white/50 uppercase tracking-widest mb-2">
                 Senha
               </label>
               <input
+                id="admin-login-password"
                 type="password" required
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all"
-                style={{
-                  background:  'rgba(255,255,255,0.06)',
-                  border:      '1px solid rgba(255,255,255,0.12)',
-                  color:       'white',
-                }}
-                onFocus={e => e.target.style.border = '1px solid rgba(0,167,216,0.6)'}
-                onBlur={e => e.target.style.border = '1px solid rgba(255,255,255,0.12)'}
+                placeholder="Sua senha"
+                className="w-full px-4 py-3 rounded-xl text-sm bg-white/[0.06] border border-white/[0.12] text-white transition-all outline-none focus:border-lr-ocean/60 focus:ring-2 focus:ring-lr-ocean/50"
               />
             </div>
 
             <AnimatePresence>
               {error && (
                 <motion.div
+                  role="alert"
                   initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                   className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium"
                   style={{ background: 'rgba(255,122,89,0.15)', color: '#FF7A59', border: '1px solid rgba(255,122,89,0.3)' }}>
@@ -221,7 +213,7 @@ export default function AdminLoginPage() {
             <motion.button
               type="submit"
               disabled={loading}
-              whileHover={{ scale: 1.02, brightness: 1.05 }}
+              whileHover={{ scale: 1.02, filter: 'brightness(1.05)' }}
               whileTap={{ scale: 0.97 }}
               className="w-full py-3.5 rounded-xl font-display font-bold text-sm tracking-wide transition-all disabled:opacity-50 mt-2"
               style={{ background: 'linear-gradient(135deg, #FFC247 0%, #FFB020 100%)', color: '#003A5D' }}
@@ -246,7 +238,7 @@ export default function AdminLoginPage() {
         <motion.p
           initial={{ opacity: 0 }} animate={{ opacity: 1 }}
           transition={{ delay: 2 }}
-          className="text-center text-white/20 text-xs mt-6 tracking-widest uppercase"
+          className="text-center text-white/60 text-xs mt-6 tracking-widest uppercase"
         >
           Do sonho ao destino, sem desvio.
         </motion.p>

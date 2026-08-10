@@ -43,6 +43,9 @@ export default function LeadActions({ lead }: { lead: Lead }) {
     <div className="relative">
       <button
         onClick={() => setOpen(!open)}
+        aria-label="Ações do lead"
+        aria-haspopup="menu"
+        aria-expanded={open}
         className="px-3 py-2 rounded-xl text-xs font-bold border border-gray-200 hover:bg-gray-50 transition-colors"
       >
         ⋯
@@ -54,7 +57,11 @@ export default function LeadActions({ lead }: { lead: Lead }) {
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
 
           {/* Dropdown */}
-          <div className="absolute right-0 top-10 z-20 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+          <div
+            role="menu"
+            onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false) }}
+            className="absolute right-0 top-10 z-20 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden"
+          >
 
             {/* Status */}
             <div className="p-3 border-b border-gray-50">
@@ -63,11 +70,14 @@ export default function LeadActions({ lead }: { lead: Lead }) {
                 {STATUS_OPTIONS.map(opt => (
                   <button
                     key={opt.value}
+                    role="menuitem"
+                    aria-pressed={lead.status === opt.value}
                     onClick={() => { updateStatus(opt.value); setOpen(false) }}
                     className="px-2 py-1.5 rounded-lg text-xs font-bold transition-all hover:opacity-80"
                     style={{
-                      background: lead.status === opt.value ? opt.color : opt.color + '20',
-                      color:      lead.status === opt.value ? 'white' : opt.color,
+                      background: lead.status === opt.value ? opt.color + '35' : opt.color + '15',
+                      color:      '#003A5D',
+                      border:     lead.status === opt.value ? `1.5px solid ${opt.color}` : '1.5px solid transparent',
                     }}
                   >
                     {opt.label}
@@ -78,8 +88,9 @@ export default function LeadActions({ lead }: { lead: Lead }) {
 
             {/* Notas */}
             <div className="p-3">
-              <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Notas internas</div>
+              <label htmlFor="lead-admin-notes" className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Notas internas</label>
               <textarea
+                id="lead-admin-notes"
                 rows={3}
                 value={notes}
                 onChange={e => setNotes(e.target.value)}

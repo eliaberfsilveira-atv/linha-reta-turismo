@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, cloneElement, isValidElement } from 'react'
 import { useRouter } from 'next/navigation'
 import { slugify } from '@/lib/utils'
 import type { Destination } from '@/types/database'
@@ -107,12 +107,17 @@ export default function DestinationForm({ destination, mode }: Props) {
     router.push('/admin/destinos')
   }
 
-  const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
-    <div>
-      <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">{label}</label>
-      {children}
-    </div>
-  )
+  const Field = ({ label, children }: { label: string; children: React.ReactNode }) => {
+    const id = 'destform-' + label.toLowerCase()
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+    return (
+      <div>
+        <label htmlFor={id} className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">{label}</label>
+        {isValidElement(children) ? cloneElement(children as React.ReactElement<any>, { id }) : children}
+      </div>
+    )
+  }
 
   const inputCls = "w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-lr-ocean transition-colors"
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 
 const HERO_VIDEOS = [
   process.env.NEXT_PUBLIC_HERO_VIDEO_1,
@@ -9,7 +9,7 @@ const HERO_VIDEOS = [
   process.env.NEXT_PUBLIC_HERO_VIDEO_3,
 ].filter(Boolean) as string[]
 
-function GradientFallback() {
+function GradientFallback({ animated }: { animated: boolean }) {
   return (
     <div className="absolute inset-0">
       <div className="absolute inset-0" style={{
@@ -23,8 +23,8 @@ function GradientFallback() {
             left: `${8 + i * 20}%`, top: `${15 + (i % 3) * 22}%`,
             background: i % 2 === 0 ? 'rgba(0,167,216,0.09)' : 'rgba(255,194,71,0.07)',
           }}
-          animate={{ x: [0, 20, -12, 0], y: [0, -16, 10, 0], opacity: [0.4, 0.75, 0.4] }}
-          transition={{ duration: 10 + i * 2, repeat: Infinity, ease: 'easeInOut', delay: i * 1.5 }}
+          animate={animated ? { x: [0, 20, -12, 0], y: [0, -16, 10, 0], opacity: [0.4, 0.75, 0.4] } : { opacity: 0.4 }}
+          transition={animated ? { duration: 10 + i * 2, repeat: Infinity, ease: 'easeInOut', delay: i * 1.5 } : { duration: 0 }}
         />
       ))}
     </div>
@@ -50,6 +50,7 @@ export default function HeroVideo() {
   const [loaded,   setLoaded]     = useState(false)
   const [error,    setError]      = useState(false)
   const [isMobile, setIsMobile]   = useState(false)
+  const reducedMotion             = useReducedMotion()
 
   useEffect(() => {
     if (HERO_VIDEOS.length === 0) return
@@ -87,7 +88,7 @@ export default function HeroVideo() {
 
   return (
     <div className="absolute inset-0 overflow-hidden">
-      <GradientFallback />
+      <GradientFallback animated={!loaded && !reducedMotion} />
 
       {videoUrl && !error && (
         <motion.video

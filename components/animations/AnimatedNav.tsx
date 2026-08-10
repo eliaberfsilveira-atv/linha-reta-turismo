@@ -5,7 +5,7 @@ import { motion } from 'framer-motion'
 import Link from 'next/link'
 import Logo from '@/components/Logo'
 
-const WA_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '5581912181781'
+const WA_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '5581985396158'
 const WA_MSG    = encodeURIComponent('Olá! Vim pelo site e tenho interesse nos pacotes.')
 const WA_URL    = `https://wa.me/${WA_NUMBER}?text=${WA_MSG}`
 
@@ -57,7 +57,13 @@ export default function AnimatedNav() {
         WhatsApp
       </a>
 
-      <button className="md:hidden text-white p-2" onClick={() => setOpen(!open)}>
+      <button
+        className="md:hidden text-white p-2"
+        onClick={() => setOpen(!open)}
+        aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+        aria-expanded={open}
+        aria-controls="mobile-nav-menu"
+      >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           {open ? <path d="M18 6L6 18M6 6l12 12"/> : <path d="M3 12h18M3 6h18M3 18h18"/>}
         </svg>
@@ -65,6 +71,7 @@ export default function AnimatedNav() {
 
       {open && (
         <motion.div
+          id="mobile-nav-menu"
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           className="absolute top-full left-0 right-0 md:hidden"

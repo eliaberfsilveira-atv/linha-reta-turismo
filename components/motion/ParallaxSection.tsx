@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
 
 type Props = {
   children:   React.ReactNode
@@ -17,6 +17,7 @@ export default function ParallaxSection({
   direction = 'up',
 }: Props) {
   const ref = useRef(null)
+  const reducedMotion = useReducedMotion()
   const { scrollYProgress } = useScroll({
     target:  ref,
     offset: ['start end', 'end start'],
@@ -30,7 +31,7 @@ export default function ParallaxSection({
 
   return (
     <div ref={ref} className={`overflow-hidden ${className}`}>
-      <motion.div style={{ y }}>{children}</motion.div>
+      <motion.div style={reducedMotion ? undefined : { y }}>{children}</motion.div>
     </div>
   )
 }

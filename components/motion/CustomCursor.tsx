@@ -17,8 +17,9 @@ export default function CustomCursor() {
   const ry = useSpring(my, { stiffness: 120, damping: 20, mass: 0.5 })
 
   useEffect(() => {
-    // Só ativa em desktop
+    // Só ativa em desktop, e nunca se o usuário pediu menos movimento
     if (window.matchMedia('(pointer: coarse)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     setMobile(false)
 
     const onMove = (e: MouseEvent) => {
@@ -32,23 +33,18 @@ export default function CustomCursor() {
     const onLeave = () => setVisible(false)
     const onEnter = () => setVisible(true)
 
-    // Detecta hover em elementos interativos
-    const addHover = () => {
-      document.querySelectorAll('a, button, [data-cursor="pointer"]').forEach(el => {
-        el.addEventListener('mouseenter', () => setHovered(true))
-        el.addEventListener('mouseleave', () => setHovered(false))
-      })
-    }
+    // Hover em elementos interativos via delegação — um único listener, sem acumular por mutação de DOM
+    const isInteractive = (el: Element | null) => el?.closest('a, button, [data-cursor="pointer"]') != null
+    const onOver = (e: MouseEvent) => { if (isInteractive(e.target as Element)) setHovered(true) }
+    const onOut  = (e: MouseEvent) => { if (isInteractive(e.target as Element)) setHovered(false) }
 
     window.addEventListener('mousemove', onMove)
     window.addEventListener('mousedown', onDown)
     window.addEventListener('mouseup',   onUp)
     document.addEventListener('mouseleave', onLeave)
     document.addEventListener('mouseenter', onEnter)
-
-    addHover()
-    const observer = new MutationObserver(addHover)
-    observer.observe(document.body, { childList: true, subtree: true })
+    document.addEventListener('mouseover', onOver)
+    document.addEventListener('mouseout',  onOut)
 
     return () => {
       window.removeEventListener('mousemove', onMove)
@@ -56,7 +52,8 @@ export default function CustomCursor() {
       window.removeEventListener('mouseup',   onUp)
       document.removeEventListener('mouseleave', onLeave)
       document.removeEventListener('mouseenter', onEnter)
-      observer.disconnect()
+      document.removeEventListener('mouseover', onOver)
+      document.removeEventListener('mouseout',  onOut)
     }
   }, [])
 

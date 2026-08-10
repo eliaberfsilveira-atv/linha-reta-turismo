@@ -53,7 +53,7 @@ export default function AdminSidebar() {
             </div>
           </div>
           {isMobile && (
-            <button onClick={() => setOpen(false)} className="text-white/50 hover:text-white p-1">
+            <button onClick={() => setOpen(false)} aria-label="Fechar menu" className="text-white/50 hover:text-white p-1">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M18 6L6 18M6 6l12 12"/>
               </svg>
@@ -100,17 +100,17 @@ export default function AdminSidebar() {
         <SidebarContent />
       </aside>
 
-      {/* Mobile/Tablet — hamburger button */}
-      {isMobile && (
-        <button
-          onClick={() => setOpen(true)}
-          className="fixed top-4 left-4 z-30 flex items-center justify-center w-10 h-10 rounded-xl shadow-lg"
-          style={{ background: '#003A5D', border: '1px solid rgba(255,255,255,0.1)' }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
-            <path d="M3 12h18M3 6h18M3 18h18"/>
-          </svg>
-        </button>
-      )}
+      {/* Mobile/Tablet — hamburger button (CSS-hidden on desktop, não depende de JS pra aparecer no primeiro paint) */}
+      <button
+        onClick={() => setOpen(true)}
+        aria-label="Abrir menu"
+        aria-controls="admin-mobile-drawer"
+        className="lg:hidden fixed top-4 left-4 z-30 flex items-center justify-center w-10 h-10 rounded-xl shadow-lg"
+        style={{ background: '#003A5D', border: '1px solid rgba(255,255,255,0.1)' }}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
+          <path d="M3 12h18M3 6h18M3 18h18"/>
+        </svg>
+      </button>
 
       {/* Mobile drawer */}
       <AnimatePresence>
@@ -124,8 +124,13 @@ export default function AdminSidebar() {
             />
             {/* Drawer */}
             <motion.aside
+              id="admin-mobile-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu de navegação"
               initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }}
               transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+              onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false) }}
               className="fixed top-0 left-0 h-full w-72 z-40 flex flex-col"
               style={{ background: '#002438', borderRight: '1px solid rgba(255,255,255,0.06)' }}>
               <SidebarContent />

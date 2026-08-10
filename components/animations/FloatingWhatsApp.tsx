@@ -1,21 +1,22 @@
 'use client'
 
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { useState, useEffect } from 'react'
 
-const WA_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '5581912181781'
+const WA_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '5581985396158'
 const WA_MSG    = encodeURIComponent('Olá! Vim pelo site e tenho interesse nos pacotes.')
 const WA_URL    = `https://wa.me/${WA_NUMBER}?text=${WA_MSG}`
 
 export default function FloatingWhatsApp() {
   const [visible, setVisible] = useState(false)
   const [pulsing, setPulsing] = useState(false)
+  const reducedMotion = useReducedMotion()
 
   useEffect(() => {
     const t1 = setTimeout(() => setVisible(true), 3000)
-    const t2 = setTimeout(() => setPulsing(true), 8000)
-    return () => { clearTimeout(t1); clearTimeout(t2) }
-  }, [])
+    const t2 = reducedMotion ? null : setTimeout(() => setPulsing(true), 8000)
+    return () => { clearTimeout(t1); if (t2) clearTimeout(t2) }
+  }, [reducedMotion])
 
   return (
     <AnimatePresence>

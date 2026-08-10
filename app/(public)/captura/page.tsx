@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 
 export default function CapturePage() {
@@ -9,6 +9,11 @@ export default function CapturePage() {
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
   const [error, setError]     = useState('')
+  const successHeadingRef     = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    if (success) successHeadingRef.current?.focus()
+  }, [success])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -37,8 +42,8 @@ export default function CapturePage() {
       <div className="min-h-screen flex items-center justify-center px-6"
         style={{ background: 'linear-gradient(160deg, #003A5D 0%, #002438 100%)' }}>
         <div className="text-center max-w-md">
-          <div className="text-6xl mb-6">🎉</div>
-          <h1 className="font-display font-extrabold text-4xl text-white mb-4">Você está dentro!</h1>
+          <div className="text-6xl mb-6" aria-hidden="true">🎉</div>
+          <h1 ref={successHeadingRef} tabIndex={-1} className="font-display font-extrabold text-4xl text-white mb-4 focus:outline-none">Você está dentro!</h1>
           <p className="text-white/70 text-lg mb-8">
             Enviamos um email de boas-vindas. Fique de olho nas próximas ofertas exclusivas.
           </p>
@@ -89,8 +94,9 @@ export default function CapturePage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Seu nome</label>
+              <label htmlFor="capture-name" className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Seu nome</label>
               <input
+                id="capture-name"
                 type="text"
                 value={form.name}
                 onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
@@ -100,8 +106,9 @@ export default function CapturePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Seu email *</label>
+              <label htmlFor="capture-email" className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Seu email *</label>
               <input
+                id="capture-email"
                 type="email"
                 required
                 value={form.email}
@@ -129,11 +136,11 @@ export default function CapturePage() {
               </span>
             </label>
 
-            {error && <div className="text-red-500 text-sm">{error}</div>}
+            {error && <div role="alert" className="text-red-500 text-sm">{error}</div>}
 
             <button
               type="submit"
-              disabled={loading || !consent}
+              disabled={loading}
               className="w-full btn-primary justify-center py-4 text-base disabled:opacity-40 disabled:cursor-not-allowed">
               {loading ? 'Inscrevendo...' : 'Quero receber as ofertas →'}
             </button>
