@@ -36,7 +36,7 @@ export default function DestinationCard({ d }: { d: Destination }) {
       {/* Imagem */}
       <div className="relative h-56 overflow-hidden">
         {d.cover_image_url ? (
-          <Image src={d.cover_image_url} alt={d.name} fill
+          <Image src={d.cover_image_url} alt={d.name} fill sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover transition-transform duration-700 group-hover:scale-110"
             placeholder="blur" blurDataURL={BLUR_URL} />
         ) : (

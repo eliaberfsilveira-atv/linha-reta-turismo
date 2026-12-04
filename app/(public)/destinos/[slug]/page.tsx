@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/public'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import Image from 'next/image'
@@ -8,9 +8,15 @@ import SchemaOrg from '@/components/public/SchemaOrg'
 
 export const revalidate = 60
 
+// Pré-gera as páginas existentes no build; novas são geradas na 1ª visita e cacheadas (ISR)
+export async function generateStaticParams() {
+  const { data } = await createPublicClient().from('destinations').select('slug').neq('status', 'inactive')
+  return (data ?? []).map(r => ({ slug: r.slug }))
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const { data } = await supabase.from('destinations').select('name, short_description').eq('slug', slug).single()
   return {
     title:       data ? `${data.name} — Linha Reta Turismo` : 'Destino',
@@ -20,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function DestinoPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const supabase = await createClient()
+  const supabase = createPublicClient()
 
   const { data: d } = await supabase
     .from('destinations')
@@ -41,7 +47,7 @@ export default async function DestinoPage({ params }: { params: Promise<{ slug: 
       {/* Hero */}
       <section className="relative h-[60vh] min-h-[400px]">
         {d.cover_image_url ? (
-          <Image src={d.cover_image_url} alt={d.name} fill className="object-cover" priority />
+          <Image src={d.cover_image_url} alt={d.name} fill sizes="100vw" className="object-cover" priority />
         ) : (
           <div className="w-full h-full bg-lr-navy" />
         )}
@@ -90,7 +96,7 @@ export default async function DestinoPage({ params }: { params: Promise<{ slug: 
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   {d.gallery_urls!.map((url: string, i: number) => (
                     <div key={i} className="relative h-40 rounded-xl overflow-hidden">
-                      <Image src={url} alt={`${d.name} ${i + 1}`} fill className="object-cover hover:scale-105 transition-transform duration-300" />
+                      <Image src={url} alt={`${d.name} ${i + 1}`} fill sizes="(max-width: 768px) 50vw, 33vw" className="object-cover hover:scale-105 transition-transform duration-300" />
                     </div>
                   ))}
                 </div>

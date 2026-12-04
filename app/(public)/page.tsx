@@ -1,11 +1,10 @@
-import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/public'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { whatsappUrl } from '@/lib/utils'
 import type { Destination, Testimonial } from '@/types/database'
 import HeroContent from '@/components/animations/HeroContent'
 import HeroVideo from '@/components/animations/HeroVideo'
-import LoadingScreen from '@/components/animations/LoadingScreen'
 import Reveal from '@/components/animations/Reveal'
 import { StaggerContainer, StaggerItem } from '@/components/animations/Stagger'
 import RevealMask from '@/components/motion/RevealMask'
@@ -21,7 +20,7 @@ export const metadata: Metadata = {
 export const revalidate = 60
 
 async function getData() {
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const [destinationsRes, promoRes, testimonialsRes] = await Promise.all([
     supabase.from('destinations').select('*').eq('status', 'active').order('sort_order').limit(6),
     supabase.from('destinations').select('*').eq('status', 'promotion').order('sort_order').limit(3),
@@ -41,7 +40,6 @@ export default async function HomePage() {
 
   return (
     <>
-      <LoadingScreen />
 
       {/* ── HERO ──────────────────────────────────────────────── */}
       <section className="relative min-h-screen flex flex-col" style={{ background: '#001829' }}>

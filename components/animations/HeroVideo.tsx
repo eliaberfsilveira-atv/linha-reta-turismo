@@ -59,10 +59,25 @@ export default function HeroVideo() {
     const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
     setIsMobile(mobile)
 
-    // Round-robin entre os vídeos
-    const idx = getNextVideoIndex()
-    setVideoUrl(HERO_VIDEOS[idx])
-  }, [])
+    // Conexão lenta / economia de dados / movimento reduzido: fica só o gradiente
+    const conn = (navigator as any).connection
+    if (reducedMotion || conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType || '')) return
+
+    // Só começa a baixar o vídeo depois que a página carregou — não disputa banda com o conteúdo
+    let cancelled = false
+    const start = () => { if (!cancelled) setVideoUrl(HERO_VIDEOS[getNextVideoIndex()]) }
+    const w = window as any
+    let idleId: number | undefined
+    const schedule = () => { idleId = w.requestIdleCallback ? w.requestIdleCallback(start, { timeout: 1500 }) : window.setTimeout(start, 300) }
+    if (document.readyState === 'complete') schedule()
+    else window.addEventListener('load', schedule, { once: true })
+
+    return () => {
+      cancelled = true
+      window.removeEventListener('load', schedule)
+      if (idleId !== undefined) (w.cancelIdleCallback ?? window.clearTimeout)(idleId)
+    }
+  }, [reducedMotion])
 
   // Tenta forçar play no mobile (iOS Safari precisa disso)
   useEffect(() => {

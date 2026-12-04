@@ -5,23 +5,24 @@ import './globals.css'
 const leagueSpartan = League_Spartan({
   subsets: ['latin'],
   variable: '--font-display',
-  weight: ['400', '600', '700', '800'],
+  weight: ['600', '700', '800'],
   display: 'swap',
 })
 
 const poppins = Poppins({
   subsets: ['latin'],
   variable: '--font-sans',
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   display: 'swap',
 })
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
   variable: '--font-serif',
-  weight: ['400', '600'],
-  style: ['normal', 'italic'],
+  weight: ['400'],
+  style: ['italic'],
   display: 'swap',
+  preload: false, // só em depoimentos/citações, abaixo da dobra
 })
 
 export const metadata: Metadata = {
@@ -57,7 +58,7 @@ export const metadata: Metadata = {
   icons: {
     icon:        '/favicon.ico',
     apple:       '/apple-touch-icon.png',
-    shortcut:    '/favicon-16x16.png',
+    shortcut:    '/favicon-32x32.png',
   },
 }
 
@@ -65,9 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className={`${leagueSpartan.variable} ${poppins.variable} ${playfair.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href="https://dibikpzfbcaedlmsocji.supabase.co" />
+        <link rel="preconnect" href="https://dibikpzfbcaedlmsocji.supabase.co" crossOrigin="anonymous" />
       </head>
       <body className="font-sans antialiased bg-lr-sand text-lr-ink">
         {children}
