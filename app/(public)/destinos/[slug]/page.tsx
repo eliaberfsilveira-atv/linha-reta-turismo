@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { formatPrice, discountPercent, isPromotionActive, whatsappUrl } from '@/lib/utils'
 import SchemaOrg from '@/components/public/SchemaOrg'
+import ContactForm from '@/components/public/ContactForm'
 
 export const revalidate = 60
 
@@ -164,6 +165,16 @@ export default async function DestinoPage({ params }: { params: Promise<{ slug: 
               <div className="text-center text-xs text-gray-400">
                 Resposta em até 48 horas · Sem compromisso
               </div>
+
+              <details className="group rounded-xl border border-gray-100 relative">
+                <summary className="cursor-pointer list-none px-4 py-3 text-sm font-bold text-lr-navy flex items-center justify-between">
+                  Prefere por email? Peça um orçamento
+                  <span aria-hidden="true" className="transition-transform group-open:rotate-180">⌄</span>
+                </summary>
+                <div className="px-4 pb-4">
+                  <ContactForm source="destination_page" destinationId={d.id} destinationName={d.name} />
+                </div>
+              </details>
 
               <div className="border-t border-gray-50 pt-4 space-y-2 text-sm text-gray-500">
                 {[

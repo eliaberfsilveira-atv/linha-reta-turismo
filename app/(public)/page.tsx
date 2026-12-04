@@ -1,4 +1,5 @@
 import { createPublicClient } from '@/lib/supabase/public'
+import ContactForm from '@/components/public/ContactForm'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { whatsappUrl } from '@/lib/utils'
@@ -198,7 +199,7 @@ export default async function HomePage() {
           <div className="text-lr-ocean font-bold text-sm uppercase tracking-widest mb-3">Pronto para partir?</div>
           <h2 className="section-title mb-4">Vamos planejar sua próxima aventura</h2>
           <p className="text-lr-ink-soft text-lg mb-10">
-            Entre em contato e receba um orçamento personalizado em até 48 horas.
+            Conte o que você imagina e receba um orçamento personalizado em até 48 horas.
           </p>
           <a href={WHATSAPP} target="_blank" rel="noopener noreferrer"
             className="btn-primary text-base px-8 py-4 inline-flex">
@@ -208,6 +209,10 @@ export default async function HomePage() {
             </svg>
             Falar agora no WhatsApp
           </a>
+          <div className="flex items-center gap-4 my-8 text-lr-ink-soft text-sm"><span className="flex-1 h-px bg-lr-ink/10" />ou peça por aqui<span className="flex-1 h-px bg-lr-ink/10" /></div>
+          <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm relative">
+            <ContactForm />
+          </div>
         </Reveal>
       </section>
     </>

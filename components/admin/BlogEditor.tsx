@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
@@ -17,6 +17,8 @@ import TableHeader from '@tiptap/extension-table-header'
 import { slugify, readingTime } from '@/lib/utils'
 import { createClient } from '@/lib/supabase/client'
 import type { Post } from '@/types/database'
+import { ImageUpload } from '@/components/admin/ImageUpload'
+import { uploadImage, IMAGE_TYPES } from '@/lib/uploadImage'
 
 type Props = { post?: Post; mode: 'create' | 'edit' }
 
@@ -29,6 +31,8 @@ export default function BlogEditor({ post, mode }: Props) {
   const [saving, setSaving]     = useState(false)
   const [aiLoading, setAiLoad]  = useState(false)
   const [error, setError]       = useState('')
+  const [imgBusy, setImgBusy]   = useState(false)
+  const imageInputRef           = useRef<HTMLInputElement>(null)
   const [aiPanel, setAiPanel]   = useState(false)
   const [aiTopic, setAiTopic]   = useState('')
   const [aiKeywords, setAiKw]   = useState('')
@@ -43,6 +47,7 @@ export default function BlogEditor({ post, mode }: Props) {
     meta_title:       post?.meta_title       || '',
     meta_description: post?.meta_description || '',
     og_image_url:     post?.og_image_url     || '',
+    cover_image_url:  post?.cover_image_url  || '',
     status:           post?.status           || 'draft',
   })
 
@@ -101,6 +106,22 @@ export default function BlogEditor({ post, mode }: Props) {
     setAiPanel(false)
   }
 
+  // Imagem no corpo do post: envia pro Storage (otimizada) e insere no editor
+  async function handleBodyImage(file: File | undefined) {
+    if (!file || !editor) return
+    setImgBusy(true); setError('')
+    try {
+      const src = await uploadImage(file, 'posts')
+      const alt = (prompt('Descreva a imagem (texto alternativo, ajuda no Google e acessibilidade):') || '').slice(0, 150)
+      editor.chain().focus().setImage({ src, alt }).run()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao enviar imagem')
+    } finally {
+      setImgBusy(false)
+      if (imageInputRef.current) imageInputRef.current.value = ''
+    }
+  }
+
   async function handleSave(status: string) {
     setSaving(true)
     setError('')
@@ -110,7 +131,8 @@ export default function BlogEditor({ post, mode }: Props) {
 
     const payload = {
       title:            form.title,
-      slug:             form.slug,
+      slug:             slugify(form.slug || form.title),
+      cover_image_url:  form.cover_image_url || null,
       excerpt:          form.excerpt || null,
       content:          content || null,
       category:         form.category || null,
@@ -132,7 +154,13 @@ export default function BlogEditor({ post, mode }: Props) {
       err = res.error
     }
 
-    if (err) { setError(err.message); setSaving(false); return }
+    if (err) {
+      setError(
+        err.code === '23505' ? 'Já existe um post com esse endereço (slug). Mude a URL.' :
+        err.code === '23514' ? 'URL inválida: use só letras minúsculas, números e hífen.' :
+        err.code === '42501' ? 'Sem permissão. Entre de novo no painel.' : err.message)
+      setSaving(false); return
+    }
     router.push('/admin/blog')
     router.refresh()
   }
@@ -167,10 +195,21 @@ export default function BlogEditor({ post, mode }: Props) {
         />
         <div className="flex items-center gap-2">
           <label htmlFor="blog-slug" className="text-xs text-gray-400">URL:</label>
-          <input id="blog-slug" value={form.slug} onChange={e => setForm(f => ({ ...f, slug: e.target.value }))}
+          <input id="blog-slug" value={form.slug} onChange={e => setForm(f => ({ ...f, slug: e.target.value }))} onBlur={e => setForm(f => ({ ...f, slug: slugify(e.target.value) }))}
             className="flex-1 text-xs text-lr-ocean border-b border-dashed border-gray-200 pb-0.5 outline-none focus-visible:ring-2 focus-visible:ring-lr-ocean rounded" />
         </div>
       </div>
+
+      {/* Capa */}
+      <div className="bg-white rounded-2xl border border-gray-100 p-6">
+        <ImageUpload id="blog-cover" label="Imagem de capa" folder="posts"
+          value={form.cover_image_url} onChange={url => setForm(f => ({ ...f, cover_image_url: url }))}
+          help="Aparece na listagem do blog e no topo do post. JPG, PNG ou WebP até 5MB." />
+      </div>
+
+      <input ref={imageInputRef} type="file" accept={IMAGE_TYPES.join(',')} className="hidden"
+        aria-label="Enviar imagem para o post" onChange={e => handleBodyImage(e.target.files?.[0])} />
+      {imgBusy && <div role="status" className="p-3 rounded-xl bg-lr-sky/30 text-lr-navy text-sm font-bold">Enviando imagem…</div>}
 
       {/* Editor */}
       <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
@@ -213,8 +252,7 @@ export default function BlogEditor({ post, mode }: Props) {
             🔗
           </ToolbarBtn>
           <ToolbarBtn onClick={() => {
-            const url = prompt('URL da imagem:')
-            if (url) editor?.chain().focus().setImage({ src: url }).run()
+            imageInputRef.current?.click()
           }} active={false} title="Imagem">
             🖼
           </ToolbarBtn>

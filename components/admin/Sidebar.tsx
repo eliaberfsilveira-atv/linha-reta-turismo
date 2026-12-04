@@ -11,6 +11,7 @@ const NAV = [
   { href: '/admin',          icon: '📊', label: 'Dashboard'      },
   { href: '/admin/leads',    icon: '📥', label: 'Leads'          },
   { href: '/admin/destinos', icon: '✈️', label: 'Destinos'       },
+  { href: '/admin/promocoes', icon: '🏷️', label: 'Promoções'     },
   { href: '/admin/blog',     icon: '✍️', label: 'Blog'           },
   { href: '/admin/email',    icon: '📧', label: 'Email Marketing' },
 ]
