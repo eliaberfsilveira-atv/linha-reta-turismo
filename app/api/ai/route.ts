@@ -1,31 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
 import Anthropic from '@anthropic-ai/sdk'
+import { requireAdmin } from '@/lib/auth/requireAdmin'
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
-// Verifica se o usuário é admin autenticado
-async function isAdmin(req: NextRequest): Promise<boolean> {
-  const cookieStore = await cookies()
-const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: () => {},
-      },
-    }
-  )
-  const { data: { user } } = await supabase.auth.getUser()
-  return !!user
-}
-
 export async function POST(req: NextRequest) {
-  // Apenas admins autenticados podem usar a IA
-  if (!(await isAdmin(req))) {
-    return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
+  // Apenas o admin (public.admins) pode usar a IA
+  if (!(await requireAdmin())) {
+    return NextResponse.json({ error: 'Não autorizado' }, { status: 403 })
   }
 
   const { action, topic, keywords, draft, field } = await req.json()

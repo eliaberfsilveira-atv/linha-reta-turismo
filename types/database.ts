@@ -382,6 +382,10 @@ export type Database = {
     }
     Functions: {
       is_admin: { Args: Record<string, never>; Returns: boolean }
+      check_rate_limit: {
+        Args: { p_key: string; p_max: number; p_window_seconds: number }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

@@ -1,3 +1,4 @@
+import 'server-only'
 import { Resend } from 'resend'
 
 export const resend = new Resend(process.env.RESEND_API_KEY)
@@ -76,7 +77,7 @@ export async function sendWelcomeEmail(data: {
       <hr style="margin-top:40px" />
       <p style="font-size:12px;color:#888">
         Não quer mais receber nossos emails?
-        <a href="${SITE_URL}/unsubscribe?token=${data.unsubscribeToken}">Clique aqui para cancelar</a>
+        <a href="${SITE_URL}/api/unsubscribe?token=${encodeURIComponent(data.unsubscribeToken)}">Clique aqui para cancelar</a>
       </p>
     `,
   })

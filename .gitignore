@@ -42,3 +42,7 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# notas locais (repo é público)
+claude.md.txt
+CLAUDE.local.md

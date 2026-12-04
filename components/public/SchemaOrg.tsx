@@ -108,7 +108,8 @@ export default function SchemaOrg(props: Props) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      // < impede que um "</script>" vindo de título/excerpt feche a tag
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
     />
   )
 }

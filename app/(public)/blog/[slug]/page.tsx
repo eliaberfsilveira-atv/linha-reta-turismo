@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/public'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import Image from 'next/image'
@@ -8,18 +8,56 @@ import SchemaOrg from '@/components/public/SchemaOrg'
 
 export const revalidate = 60
 
-// Renderiza JSON do Tiptap para HTML sem dependência externa
+// Pré-gera as páginas existentes no build; novas são geradas na 1ª visita e cacheadas (ISR)
+export async function generateStaticParams() {
+  const { data } = await createPublicClient().from('posts').select('slug').eq('status', 'published')
+  return (data ?? []).map(r => ({ slug: r.slug }))
+}
+
+// Escapa texto/atributo pra HTML. Todo valor vindo do JSON do Tiptap passa por aqui.
+function esc(s: unknown): string {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+}
+
+// Só http(s)/mailto — bloqueia javascript:, data: etc.
+function safeUrl(u: unknown): string {
+  try {
+    const url = new URL(String(u ?? ''), 'https://linharetaturismo.com.br')
+    return ['http:', 'https:', 'mailto:'].includes(url.protocol) ? url.toString() : '#'
+  } catch {
+    return '#'
+  }
+}
+
+// Converte URL do YouTube no embed sem cookies; qualquer outra coisa é descartada.
+function youtubeEmbed(u: unknown): string | null {
+  try {
+    const url = new URL(String(u ?? ''))
+    let id = ''
+    if (url.hostname === 'youtu.be') id = url.pathname.slice(1)
+    else if (/(^|\.)youtube(-nocookie)?\.com$/.test(url.hostname)) {
+      id = url.searchParams.get('v') || url.pathname.split('/').filter(Boolean).pop() || ''
+    }
+    return /^[\w-]{6,20}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null
+  } catch {
+    return null
+  }
+}
+
+// Renderiza JSON do Tiptap para HTML sem dependência externa (@tiptap/html é incompatível — ver CLAUDE.md)
 function tiptapToHTML(node: any): string {
   if (!node) return ''
   if (node.type === 'text') {
-    let text = (node.text || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    let text = esc(node.text)
     if (node.marks) {
       for (const mark of node.marks) {
         if (mark.type === 'bold')      text = `<strong>${text}</strong>`
         if (mark.type === 'italic')    text = `<em>${text}</em>`
         if (mark.type === 'underline') text = `<u>${text}</u>`
         if (mark.type === 'highlight') text = `<mark>${text}</mark>`
-        if (mark.type === 'link')      text = `<a href="${mark.attrs?.href}" target="_blank" rel="noopener">${text}</a>`
+        if (mark.type === 'link')      text = `<a href="${esc(safeUrl(mark.attrs?.href))}" target="_blank" rel="noopener noreferrer nofollow">${text}</a>`
       }
     }
     return text
@@ -28,7 +66,16 @@ function tiptapToHTML(node: any): string {
   switch (node.type) {
     case 'doc':            return inner
     case 'paragraph':      return `<p>${inner || '&nbsp;'}</p>`
-    case 'heading':        return `<h${node.attrs?.level||2}>${inner}</h${node.attrs?.level||2}>`
+    case 'heading': {
+      const lvl = [2, 3, 4].includes(Number(node.attrs?.level)) ? Number(node.attrs.level) : 2
+      return `<h${lvl}>${inner}</h${lvl}>`
+    }
+    case 'youtube': {
+      const src = youtubeEmbed(node.attrs?.src)
+      return src
+        ? `<div class="aspect-video my-6"><iframe src="${esc(src)}" class="w-full h-full rounded-xl" loading="lazy" allowfullscreen title="Vídeo"></iframe></div>`
+        : ''
+    }
     case 'bulletList':     return `<ul>${inner}</ul>`
     case 'orderedList':    return `<ol>${inner}</ol>`
     case 'listItem':       return `<li>${inner}</li>`
@@ -36,7 +83,7 @@ function tiptapToHTML(node: any): string {
     case 'codeBlock':      return `<pre><code>${inner}</code></pre>`
     case 'hardBreak':      return `<br/>`
     case 'horizontalRule': return `<hr/>`
-    case 'image':          return `<img src="${node.attrs?.src||''}" alt="${node.attrs?.alt||''}" />`
+    case 'image':          return `<img src="${esc(safeUrl(node.attrs?.src))}" alt="${esc(node.attrs?.alt)}" loading="lazy" decoding="async" />`
     case 'table':          return `<table>${inner}</table>`
     case 'tableRow':       return `<tr>${inner}</tr>`
     case 'tableHeader':    return `<th>${inner}</th>`
@@ -47,7 +94,7 @@ function tiptapToHTML(node: any): string {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const { data } = await supabase.from('posts').select('title, meta_title, meta_description, og_image_url').eq('slug', slug).single()
   return {
     title:       data?.meta_title  || (data ? `${data.title} — Linha Reta Turismo` : 'Post'),
@@ -58,7 +105,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const supabase = await createClient()
+  const supabase = createPublicClient()
 
   const { data: post } = await supabase
     .from('posts')
@@ -84,7 +131,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <section className="pt-20">
         {post.cover_image_url && (
           <div className="relative h-[50vh] min-h-[320px] max-h-[500px]">
-            <Image src={post.cover_image_url} alt={post.title} fill className="object-cover" priority />
+            <Image src={post.cover_image_url} alt={post.title} fill sizes="(max-width: 896px) 100vw, 896px" className="object-cover" priority />
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
           </div>
         )}

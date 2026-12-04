@@ -1,12 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createAdminClient, createClient } from '@/lib/supabase/server'
+import { z } from 'zod'
+import { createAdminClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/auth/requireAdmin'
 import { resend, FROM_EMAIL, FROM_NAME, SITE_URL } from '@/lib/resend'
 
-async function isAdmin(): Promise<boolean> {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  return !!user
-}
+const BLOCK_TYPES = ['header', 'text', 'button', 'image', 'destination', 'divider', 'footer'] as const
+const sendSchema = z.object({
+  campaignId: z.string().uuid().optional().nullable(),
+  form: z.object({
+    name:         z.string().trim().min(1).max(200),
+    subject:      z.string().trim().min(1).max(200),
+    preview_text: z.string().max(200).optional().nullable(),
+  }),
+  blocks: z.array(z.object({
+    id:      z.string().optional(),
+    type:    z.enum(BLOCK_TYPES),
+    content: z.record(z.string(), z.any()).optional(),
+  })).min(1).max(50),
+})
 
 function escapeHtml(s: string): string {
   return String(s ?? '')
@@ -89,7 +100,7 @@ function renderEmailHTML(blocks: any[], subject: string, unsubscribeToken: strin
 
   return `<!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${subject}</title></head>
+<title>${escapeHtml(subject)}</title></head>
 <body style="margin:0;padding:0;background:#f3f4f6">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:32px 16px">
 <tr><td align="center">
@@ -101,12 +112,16 @@ ${blockHTML}
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await isAdmin())) {
-    return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
+  if (!(await requireAdmin())) {
+    return NextResponse.json({ error: 'Não autorizado' }, { status: 403 })
   }
 
   try {
-    const { campaignId, form, blocks } = await req.json()
+    const parsed = sendSchema.safeParse(await req.json().catch(() => null))
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Campanha inválida' }, { status: 400 })
+    }
+    const { campaignId, form, blocks } = parsed.data
     const supabase = await createAdminClient()
 
     // Busca subscribers ativos
@@ -117,6 +132,15 @@ export async function POST(req: NextRequest) {
 
     if (!subscribers?.length) {
       return NextResponse.json({ error: 'Nenhum subscriber ativo' }, { status: 400 })
+    }
+
+    // Sem chave real do Resend (hoje é placeholder) nada sai: avisa claramente em vez de "enviar" no vazio
+    const key = process.env.RESEND_API_KEY || ''
+    if (!key.startsWith('re_') || key.length < 20) {
+      return NextResponse.json(
+        { error: 'Envio de email ainda não configurado (chave do Resend ausente). A campanha não foi enviada.' },
+        { status: 503 }
+      )
     }
 
     // Salva ou atualiza campanha
@@ -135,14 +159,15 @@ export async function POST(req: NextRequest) {
       await supabase.from('email_campaigns').update({ status: 'sending', blocks }).eq('id', campaignId)
     }
 
-    // Envia em lotes de 50
+    // Envia em lotes de 50 — conta só o que o Resend aceitou de fato
     let sent = 0
+    let failed = 0
     const batchSize = 50
 
     for (let i = 0; i < subscribers.length; i += batchSize) {
       const batch = subscribers.slice(i, i + batchSize)
 
-      await Promise.allSettled(
+      const results = await Promise.allSettled(
         batch.map(sub =>
           resend.emails.send({
             from:    `${FROM_NAME} <${FROM_EMAIL}>`,
@@ -153,17 +178,22 @@ export async function POST(req: NextRequest) {
         )
       )
 
-      sent += batch.length
+      for (const r of results) {
+        if (r.status === 'fulfilled' && !r.value.error) sent++
+        else failed++
+      }
     }
 
-    // Marca como enviado
     await supabase.from('email_campaigns').update({
-      status:          'sent',
-      sent_at:         new Date().toISOString(),
+      status:          sent > 0 ? 'sent' : 'draft',
+      sent_at:         sent > 0 ? new Date().toISOString() : null,
       recipient_count: sent,
-    }).eq('id', campaignDbId)
+    }).eq('id', campaignDbId!)
 
-    return NextResponse.json({ success: true, sent })
+    if (sent === 0) {
+      return NextResponse.json({ error: 'Nenhum email foi aceito pelo provedor de envio.', failed }, { status: 502 })
+    }
+    return NextResponse.json({ success: true, sent, failed })
 
   } catch (err) {
     console.error('Erro no disparo:', err)

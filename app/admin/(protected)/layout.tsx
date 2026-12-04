@@ -1,13 +1,12 @@
-import { createClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/auth/requireAdmin'
 import { redirect } from 'next/navigation'
 import AdminSidebar from '@/components/admin/Sidebar'
 import DashboardThemeProvider from '@/components/admin/DashboardThemeProvider'
 import ThemeSwitcher from '@/components/admin/ThemeSwitcher'
 
 export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/admin/login')
+  // Logado mas fora de public.admins também volta pro login
+  if (!(await requireAdmin())) redirect('/admin/login?erro=sem-permissao')
 
   return (
     <DashboardThemeProvider>
