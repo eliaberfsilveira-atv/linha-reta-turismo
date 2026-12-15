@@ -59,11 +59,16 @@ export async function POST(req: NextRequest) {
       destinationName = dest?.name
     }
 
-    // Emails (Resend). Sem chave real configurada, falham silenciosamente — o lead já está salvo.
-    await Promise.allSettled([
+    // Emails (Resend). Se falharem, o lead já está salvo — mas registra o motivo (sem PII) no log.
+    const mails = await Promise.allSettled([
       sendLeadNotification({ name, email, phone, message, destination: destinationName }),
       sendLeadConfirmation({ name, email }),
     ])
+    mails.forEach((r, i) => {
+      const kind = i === 0 ? 'notificacao' : 'confirmacao'
+      if (r.status === 'rejected') console.error(`Resend falhou (${kind}):`, String((r.reason as Error)?.message ?? r.reason).slice(0, 200))
+      else if (r.value.error) console.error(`Resend recusou (${kind}):`, r.value.error.name, r.value.error.message)
+    })
 
     return NextResponse.json({ success: true, id: lead.id }, { status: 201 })
 

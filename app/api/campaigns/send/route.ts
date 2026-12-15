@@ -162,6 +162,7 @@ export async function POST(req: NextRequest) {
     // Envia em lotes de 50 — conta só o que o Resend aceitou de fato
     let sent = 0
     let failed = 0
+    let firstError = ''
     const batchSize = 50
 
     for (let i = 0; i < subscribers.length; i += batchSize) {
@@ -179,8 +180,15 @@ export async function POST(req: NextRequest) {
       )
 
       for (const r of results) {
-        if (r.status === 'fulfilled' && !r.value.error) sent++
-        else failed++
+        if (r.status === 'fulfilled' && !r.value.error) { sent++; continue }
+        failed++
+        // Guarda o 1º motivo de recusa (sem PII) para o admin saber o que corrigir
+        if (!firstError) {
+          firstError = r.status === 'rejected'
+            ? String((r.reason as Error)?.message ?? r.reason).slice(0, 200)
+            : `${r.value.error?.name ?? 'erro'}: ${r.value.error?.message ?? ''}`.slice(0, 200)
+          console.error('Resend recusou envio de campanha:', firstError)
+        }
       }
     }
 
@@ -191,7 +199,7 @@ export async function POST(req: NextRequest) {
     }).eq('id', campaignDbId!)
 
     if (sent === 0) {
-      return NextResponse.json({ error: 'Nenhum email foi aceito pelo provedor de envio.', failed }, { status: 502 })
+      return NextResponse.json({ error: `Nenhum email foi aceito pelo provedor de envio. Motivo: ${firstError || 'desconhecido'}`, failed }, { status: 502 })
     }
     return NextResponse.json({ success: true, sent, failed })
 
