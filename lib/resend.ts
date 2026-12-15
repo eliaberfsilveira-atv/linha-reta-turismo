@@ -1,7 +1,9 @@
 import 'server-only'
 import { Resend } from 'resend'
 
-export const resend = new Resend(process.env.RESEND_API_KEY)
+// Limpa espaços, quebras de linha e aspas que costumam vir ao colar a chave no painel da Vercel
+export const RESEND_KEY = (process.env.RESEND_API_KEY ?? '').trim().replace(/^["']|["']$/g, '').trim()
+export const resend = new Resend(RESEND_KEY)
 
 export const FROM_EMAIL  = process.env.RESEND_FROM_EMAIL  || 'contato@linharetaturismo.com.br'
 export const FROM_NAME   = process.env.RESEND_FROM_NAME   || 'Linha Reta Turismo'

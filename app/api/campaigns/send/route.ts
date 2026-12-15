@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/auth/requireAdmin'
-import { resend, FROM_EMAIL, FROM_NAME, SITE_URL } from '@/lib/resend'
+import { resend, RESEND_KEY, FROM_EMAIL, FROM_NAME, SITE_URL } from '@/lib/resend'
 
 const BLOCK_TYPES = ['header', 'text', 'button', 'image', 'destination', 'divider', 'footer'] as const
 const sendSchema = z.object({
@@ -135,7 +135,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Sem chave real do Resend (hoje é placeholder) nada sai: avisa claramente em vez de "enviar" no vazio
-    const key = process.env.RESEND_API_KEY || ''
+    const key = RESEND_KEY
     if (!key.startsWith('re_') || key.length < 20) {
       return NextResponse.json(
         { error: 'Envio de email ainda não configurado (chave do Resend ausente). A campanha não foi enviada.' },
