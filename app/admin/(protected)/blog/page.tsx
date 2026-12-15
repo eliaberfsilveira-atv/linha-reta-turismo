@@ -28,7 +28,7 @@ export default async function AdminBlogPage() {
         <div>
           <h1 className="font-display font-extrabold text-3xl text-lr-navy tracking-tight">Blog</h1>
           <p className="text-lr-ink-soft mt-1">
-            {total} posts · {published} publicados · {drafts} rascunhos
+            {total} {total === 1 ? 'post' : 'posts'} · {published} {published === 1 ? 'publicado' : 'publicados'} · {drafts} {drafts === 1 ? 'rascunho' : 'rascunhos'}
           </p>
         </div>
         <Link href="/admin/blog/novo"

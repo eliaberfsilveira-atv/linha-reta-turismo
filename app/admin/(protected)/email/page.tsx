@@ -33,7 +33,7 @@ export default async function AdminEmailPage() {
         <div>
           <h1 className="font-display font-extrabold text-3xl text-lr-navy tracking-tight">Email Marketing</h1>
           <p className="text-lr-ink-soft mt-1">
-            {totalSubs} subscribers · {sent} campanhas enviadas · {drafts} rascunhos
+            {totalSubs} {totalSubs === 1 ? 'subscriber' : 'subscribers'} · {sent} {sent === 1 ? 'campanha enviada' : 'campanhas enviadas'} · {drafts} {drafts === 1 ? 'rascunho' : 'rascunhos'}
           </p>
         </div>
         <Link href="/admin/email/nova"

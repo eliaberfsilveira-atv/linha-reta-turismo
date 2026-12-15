@@ -258,7 +258,7 @@ export default function CampaignEditor({ campaign, mode }: Props) {
           <div className="grid grid-cols-2 gap-2">
             {(Object.keys(BLOCK_LABELS) as BlockType[]).map(type => (
               <button key={type} onClick={() => addBlock(type)}
-                className="text-left px-3 py-2.5 rounded-xl text-xs font-medium border border-gray-100 hover:border-lr-ocean hover:text-lr-ocean transition-colors">
+                className="text-left px-3 py-2.5 rounded-xl text-xs font-medium text-lr-navy bg-white border border-gray-200 hover:border-lr-ocean hover:text-lr-ocean transition-colors">
                 {BLOCK_LABELS[type]}
               </button>
             ))}
