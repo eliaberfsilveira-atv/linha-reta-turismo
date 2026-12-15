@@ -97,8 +97,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const supabase = createPublicClient()
   const { data } = await supabase.from('posts').select('title, meta_title, meta_description, og_image_url').eq('slug', slug).single()
   return {
-    title:       data?.meta_title  || (data ? `${data.title} — Linha Reta Turismo` : 'Post'),
+    title:       data?.meta_title  || (data ? data.title : 'Post'),
     description: data?.meta_description || '',
+    alternates:  { canonical: `/blog/${slug}` },
     openGraph:   data?.og_image_url ? { images: [{ url: data.og_image_url }] } : undefined,
   }
 }
@@ -128,6 +129,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   return (
     <>
       <SchemaOrg type="blog" data={{ title: post.title, excerpt: post.excerpt, image: post.cover_image_url, publishedAt: post.published_at, slug: post.slug }} />
+      <SchemaOrg type="breadcrumb" items={[{ name: 'Blog', path: '/blog' }, { name: post.title, path: `/blog/${post.slug}` }]} />
       <section className="pt-20">
         {post.cover_image_url && (
           <div className="relative h-[50vh] min-h-[320px] max-h-[500px]">
@@ -141,15 +143,15 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <div className="flex items-center gap-3 mb-4 flex-wrap">
           {post.category && (
             <Link href={`/blog?categoria=${post.category}`}
-              className="badge bg-lr-ocean/10 text-lr-ocean text-xs capitalize">
+              className="badge bg-lr-ocean/10 text-lr-ocean-deep text-xs capitalize">
               {post.category}
             </Link>
           )}
           {post.published_at && (
-            <span className="text-sm text-gray-400">{formatDate(post.published_at)}</span>
+            <span className="text-sm text-gray-500">{formatDate(post.published_at)}</span>
           )}
           {post.reading_time_min && (
-            <span className="text-sm text-gray-400">· {post.reading_time_min} min de leitura</span>
+            <span className="text-sm text-gray-500">· {post.reading_time_min} min de leitura</span>
           )}
         </div>
 
@@ -166,7 +168,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         {contentHTML ? (
           <div className="tiptap-content" dangerouslySetInnerHTML={{ __html: contentHTML }} />
         ) : (
-          <p className="text-gray-400 text-center py-10">Conteúdo não disponível.</p>
+          <p className="text-gray-500 text-center py-10">Conteúdo não disponível.</p>
         )}
 
         {(post.tags?.length ?? 0) > 0 && (
@@ -190,7 +192,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         </div>
 
         <div className="mt-8">
-          <Link href="/blog" className="text-lr-ocean text-sm hover:underline">← Voltar ao blog</Link>
+          <Link href="/blog" className="text-lr-ocean-deep text-sm hover:underline">← Voltar ao blog</Link>
         </div>
       </article>
     </>

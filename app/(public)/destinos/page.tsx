@@ -6,7 +6,8 @@ import DestinosFilter from '@/components/public/DestinosFilter'
 import DestinationCard from '@/components/public/DestinationCard'
 
 export const metadata: Metadata = {
-  title: 'Destinos — Linha Reta Turismo',
+  title: 'Destinos de viagem no Brasil',
+  alternates: { canonical: '/destinos' },
   description: 'Explore todos os nossos destinos: Porto de Galinhas, Fernando de Noronha, Maceió, Natal, Gramado e muito mais.',
 }
 

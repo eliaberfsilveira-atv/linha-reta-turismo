@@ -1,46 +1,27 @@
-'use client'
-
-import { useRef } from 'react'
-import { motion, useInView } from 'framer-motion'
-
 type Props = {
   text:       string
   className?: string
+  /** atraso inicial em segundos */
   delay?:     number
   by?:        'word' | 'char'
-  once?:      boolean
 }
 
-export default function SplitText({
-  text,
-  className = '',
-  delay     = 0,
-  by        = 'word',
-  once      = true,
-}: Props) {
-  const ref    = useRef(null)
-  const inView = useInView(ref, { once, margin: '-80px' })
-
-  const tokens = by === 'char'
-    ? text.split('')
-    : text.split(' ')
+/**
+ * Título revelado palavra/letra por vez.
+ * Animação 100% CSS (.lr-word em globals.css): aparece no primeiro paint,
+ * sem depender do JS — importante porque o hero é o LCP da home.
+ * Respeita prefers-reduced-motion via CSS.
+ */
+export default function SplitText({ text, className = '', delay = 0, by = 'word' }: Props) {
+  const tokens = by === 'char' ? text.split('') : text.split(' ')
+  const step   = by === 'char' ? 0.03 : 0.07
 
   return (
-    <span ref={ref} className={`inline-flex flex-wrap ${by === 'word' ? 'gap-x-[0.25em]' : ''} overflow-hidden`} aria-label={text}>
+    <span className={`inline-flex flex-wrap ${by === 'word' ? 'gap-x-[0.25em]' : ''} overflow-hidden ${className}`}>
+      <span className="sr-only">{text}</span>
       {tokens.map((token, i) => (
-        <span key={i} className="overflow-hidden inline-block" aria-hidden>
-          <motion.span
-            className="inline-block"
-            initial={{ y: '110%', opacity: 0 }}
-            animate={inView ? { y: '0%', opacity: 1 } : { y: '110%', opacity: 0 }}
-            transition={{
-              duration: 0.65,
-              delay:    delay + i * (by === 'char' ? 0.03 : 0.07),
-              ease:     [0.2, 0.7, 0.3, 1],
-            }}
-          >
-            {token}{by === 'word' ? '' : ''}
-          </motion.span>
+        <span key={i} className="overflow-hidden inline-block" aria-hidden="true">
+          <span className="lr-word" style={{ animationDelay: `${delay + i * step}s` }}>{token}</span>
         </span>
       ))}
     </span>

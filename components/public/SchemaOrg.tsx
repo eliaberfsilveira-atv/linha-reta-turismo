@@ -27,20 +27,44 @@ type OrganizationSchemaProps = {
   type: 'organization'
 }
 
-type Props = DestinationSchemaProps | BlogSchemaProps | OrganizationSchemaProps
+type BreadcrumbSchemaProps = {
+  type: 'breadcrumb'
+  items: { name: string; path: string }[]
+}
+
+type Props = DestinationSchemaProps | BlogSchemaProps | OrganizationSchemaProps | BreadcrumbSchemaProps
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.linharetaturismo.com.br'
 
 export default function SchemaOrg(props: Props) {
   let schema: Record<string, any> = {}
 
+  if (props.type === 'breadcrumb') {
+    schema = {
+      '@context': 'https://schema.org',
+      '@type':    'BreadcrumbList',
+      itemListElement: [{ name: 'Início', path: '/' }, ...props.items].map((it, i) => ({
+        '@type':  'ListItem',
+        position: i + 1,
+        name:     it.name,
+        item:     `${SITE_URL}${it.path === '/' ? '' : it.path}`,
+      })),
+    }
+  }
+
   if (props.type === 'organization') {
     schema = {
       '@context':   'https://schema.org',
       '@type':      'TravelAgency',
+      '@id':        `${SITE_URL}/#agencia`,
       name:         'Linha Reta Turismo',
+      slogan:       'Do sonho ao destino, sem desvio.',
       url:          SITE_URL,
-      logo:         `${SITE_URL}/logo.png`,
+      logo:         `${SITE_URL}/icon-512.png`,
+      image:        `${SITE_URL}/og-image.jpg`,
+      telephone:    '+55-81-98539-6158',
+      email:        'contato@linharetaturismo.com.br',
+      areaServed:   { '@type': 'Country', name: 'Brasil' },
       description:  'Agência de viagens especializada em destinos brasileiros, especialmente no Nordeste.',
       address: {
         '@type':           'PostalAddress',
@@ -54,6 +78,7 @@ export default function SchemaOrg(props: Props) {
         contactType:        'customer service',
         availableLanguage:  'Portuguese',
       },
+      // TODO: preencher com Instagram / Google Business quando existirem
       sameAs: [],
     }
   }
@@ -72,10 +97,7 @@ export default function SchemaOrg(props: Props) {
         price:          data.price,
         priceCurrency:  'BRL',
         availability:   'https://schema.org/InStock',
-        seller: {
-          '@type': 'TravelAgency',
-          name:    'Linha Reta Turismo',
-        },
+        seller: { '@id': `${SITE_URL}/#agencia` },
       } : undefined,
     }
   }
@@ -99,7 +121,7 @@ export default function SchemaOrg(props: Props) {
         name:    'Linha Reta Turismo',
         logo: {
           '@type': 'ImageObject',
-          url:     `${SITE_URL}/logo.png`,
+          url:     `${SITE_URL}/icon-512.png`,
         },
       },
     }

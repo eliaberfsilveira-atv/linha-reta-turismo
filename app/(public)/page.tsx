@@ -14,7 +14,8 @@ import SearchBar from '@/components/public/SearchBar'
 import DestinationCard from '@/components/public/DestinationCard'
 
 export const metadata: Metadata = {
-  title: 'Linha Reta Turismo — Do sonho ao destino, sem desvio.',
+  title: { absolute: 'Linha Reta Turismo — Do sonho ao destino, sem desvio.' },
+  alternates: { canonical: '/' },
   description: 'Pacotes de viagem para os destinos mais bonitos do Brasil. Porto de Galinhas, Fernando de Noronha, Maceió, Natal e muito mais.',
 }
 
@@ -114,7 +115,7 @@ export default async function HomePage() {
                 </div>
               </Reveal>
               <Reveal delay={0.1}>
-                <Link href="/destinos" className="text-lr-ocean font-semibold text-sm hover:underline">
+                <Link href="/destinos" className="text-lr-ocean-deep font-semibold text-sm hover:underline">
                   Ver todos →
                 </Link>
               </Reveal>
@@ -136,12 +137,12 @@ export default async function HomePage() {
           <div className="flex items-end justify-between gap-4 mb-10 flex-wrap">
             <Reveal>
               <div>
-                <div className="text-lr-ocean font-bold text-sm uppercase tracking-widest mb-2">Onde você quer ir?</div>
+                <div className="text-lr-ocean-deep font-bold text-sm uppercase tracking-widest mb-2">Onde você quer ir?</div>
                 <RevealMask delay={0.1} color="#00A7D8"><h2 className="section-title">Destinos em destaque</h2></RevealMask>
               </div>
             </Reveal>
             <Reveal delay={0.1}>
-              <Link href="/destinos" className="text-lr-ocean font-semibold text-sm hover:underline">
+              <Link href="/destinos" className="text-lr-ocean-deep font-semibold text-sm hover:underline">
                 Ver todos os destinos →
               </Link>
             </Reveal>
@@ -162,7 +163,7 @@ export default async function HomePage() {
         <section className="section bg-white">
           <div className="max-w-5xl mx-auto">
             <Reveal className="text-center mb-12">
-              <div className="text-lr-ocean font-bold text-sm uppercase tracking-widest mb-2">Quem já viajou</div>
+              <div className="text-lr-ocean-deep font-bold text-sm uppercase tracking-widest mb-2">Quem já viajou</div>
               <h2 className="section-title">O que nossos viajantes dizem</h2>
             </Reveal>
             <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -196,7 +197,7 @@ export default async function HomePage() {
       {/* ── CTA FINAL ─────────────────────────────────────────── */}
       <section id="contato" className="section" style={{ background: '#F1EADA' }}>
         <Reveal className="max-w-2xl mx-auto text-center">
-          <div className="text-lr-ocean font-bold text-sm uppercase tracking-widest mb-3">Pronto para partir?</div>
+          <div className="text-lr-ocean-deep font-bold text-sm uppercase tracking-widest mb-3">Pronto para partir?</div>
           <h2 className="section-title mb-4">Vamos planejar sua próxima aventura</h2>
           <p className="text-lr-ink-soft text-lg mb-10">
             Conte o que você imagina e receba um orçamento personalizado em até 48 horas.

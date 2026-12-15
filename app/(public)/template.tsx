@@ -1,16 +1,6 @@
-'use client'
-
-import { motion } from 'framer-motion'
-
+// Transição de página em CSS puro (.lr-page em globals.css).
+// Antes era framer-motion com opacity:0 no HTML do servidor → a página inteira
+// ficava invisível até o JS hidratar (LCP ~10s no 4G). Agora anima no 1º paint.
 export default function Template({ children }: { children: React.ReactNode }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
-      animate={{ opacity: 1, y: 0,  filter: 'blur(0px)' }}
-      exit={{    opacity: 0, y: -8, filter: 'blur(2px)' }}
-      transition={{ duration: 0.45, ease: [0.2, 0.7, 0.3, 1] }}
-    >
-      {children}
-    </motion.div>
-  )
+  return <div className="lr-page">{children}</div>
 }

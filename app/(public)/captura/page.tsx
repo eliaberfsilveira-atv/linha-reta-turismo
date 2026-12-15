@@ -130,7 +130,7 @@ export default function CapturePage() {
                 Concordo em receber emails da Linha Reta Turismo com ofertas e conteúdo.
                 Você pode cancelar a inscrição a qualquer momento.
                 Leia nossa{' '}
-                <Link href="/privacidade" className="text-lr-ocean underline" target="_blank">
+                <Link href="/privacidade" className="text-lr-ocean-deep underline" target="_blank">
                   política de privacidade
                 </Link>.
               </span>
@@ -146,7 +146,7 @@ export default function CapturePage() {
             </button>
           </form>
 
-          <p className="text-center text-xs text-gray-400 mt-6">
+          <p className="text-center text-xs text-gray-500 mt-6">
             Sem spam. Cancelamento com 1 clique.
           </p>
         </div>

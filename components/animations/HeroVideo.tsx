@@ -49,15 +49,10 @@ export default function HeroVideo() {
   const [videoUrl, setVideoUrl]   = useState('')
   const [loaded,   setLoaded]     = useState(false)
   const [error,    setError]      = useState(false)
-  const [isMobile, setIsMobile]   = useState(false)
   const reducedMotion             = useReducedMotion()
 
   useEffect(() => {
     if (HERO_VIDEOS.length === 0) return
-
-    // Detecta mobile
-    const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
-    setIsMobile(mobile)
 
     // Conexão lenta / economia de dados / movimento reduzido: fica só o gradiente
     const conn = (navigator as any).connection
@@ -101,8 +96,23 @@ export default function HeroVideo() {
     return () => vid.removeEventListener('canplay', tryPlay)
   }, [videoUrl])
 
+  // Pausa fora da tela ou com a aba oculta — economiza bateria/CPU no celular
+  useEffect(() => {
+    const vid = videoRef.current
+    if (!vid || !videoUrl) return
+    let visible = true
+    const sync = () => {
+      if (visible && document.visibilityState === 'visible') vid.play().catch(() => {})
+      else vid.pause()
+    }
+    const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync() }, { threshold: 0.05 })
+    io.observe(vid)
+    document.addEventListener('visibilitychange', sync)
+    return () => { io.disconnect(); document.removeEventListener('visibilitychange', sync) }
+  }, [videoUrl])
+
   return (
-    <div className="absolute inset-0 overflow-hidden">
+    <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
       <GradientFallback animated={!loaded && !reducedMotion} />
 
       {videoUrl && !error && (
@@ -114,6 +124,8 @@ export default function HeroVideo() {
           muted
           loop
           playsInline
+          preload="auto"
+          tabIndex={-1}
           // atributos webkit para iOS Safari
           {...{ 'webkit-playsinline': 'true', 'x-webkit-airplay': 'allow' }}
           onCanPlay={() => setLoaded(true)}

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 export const metadata = {
-  title: 'Página não encontrada | Linha Reta Turismo',
+  title: 'Página não encontrada',
   robots: { index: false, follow: false },
 }
 

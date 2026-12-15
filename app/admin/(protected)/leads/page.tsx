@@ -5,6 +5,7 @@ import LeadActions from './LeadActions'
 import {
   LEAD_STATUSES, STATUS_CONFIG, SOURCE_LABEL, PAGE_SIZE,
   parseLeadFilters, buildLeadQuery, applyLeadFilters, leadWhatsappUrl, formatDateTime,
+  followUpBadge, todayRecife, OPEN_STATUSES,
   type LeadStatus, type RawSearchParams,
 } from './leadFilters'
 
@@ -23,18 +24,21 @@ export default async function AdminLeadsPage({
 }) {
   const filters  = parseLeadFilters(await searchParams)
   const supabase = await createClient()
-  const { status, q, destino, de, ate } = filters
-  const baseFilters = { q, destino, de, ate }
+  const { status, q, destino, de, ate, retorno } = filters
+  const baseFilters = { q, destino, de, ate, retorno }
 
   // Contadores por status (com os demais filtros aplicados) — só COUNT, sem baixar linhas.
   const countKeys: (LeadStatus | 'all')[] = ['all', ...LEAD_STATUSES]
-  const [countResults, { data: destinations }] = await Promise.all([
+  const [countResults, { data: destinations }, { count: pendingFollowUps }] = await Promise.all([
     Promise.all(countKeys.map(key => {
       let cq = applyLeadFilters(supabase.from('leads').select('id', { count: 'exact', head: true }), baseFilters)
       if (key !== 'all') cq = cq.eq('status', key)
       return cq
     })),
     supabase.from('destinations').select('id, name').order('name'),
+    // Retornos vencidos/do dia — independe dos filtros (é um alerta de trabalho)
+    supabase.from('leads').select('id', { count: 'exact', head: true })
+      .lte('follow_up_at', todayRecife()).in('status', OPEN_STATUSES),
   ])
   const counts = Object.fromEntries(countKeys.map((k, i) => [k, countResults[i].count ?? 0])) as Record<LeadStatus | 'all', number>
 
@@ -53,8 +57,8 @@ export default async function AdminLeadsPage({
     : { data: [] as LeadRow[], error: null }
   const leads = (data ?? []) as LeadRow[]
 
-  const hasFilters = Boolean(q || destino || de || ate)
-  const current    = { status, q, destino, de, ate }
+  const hasFilters = Boolean(q || destino || de || ate || retorno)
+  const current    = { status, q, destino, de, ate, retorno }
 
   return (
     <div>
@@ -74,6 +78,26 @@ export default async function AdminLeadsPage({
           ⬇️ Exportar CSV
         </a>
       </div>
+
+      {/* Alerta de retornos pendentes */}
+      {(pendingFollowUps ?? 0) > 0 && !retorno && (
+        <Link
+          href={`/admin/leads${buildLeadQuery({ retorno: true })}`}
+          className="flex items-center justify-between gap-3 mb-4 px-4 py-3 rounded-2xl border-2 font-semibold text-sm text-lr-navy hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-lr-ocean"
+          style={{ background: '#FF7A5915', borderColor: '#FF7A59' }}
+        >
+          <span>⏰ {pendingFollowUps} {pendingFollowUps === 1 ? 'lead precisa' : 'leads precisam'} de retorno hoje ou já {pendingFollowUps === 1 ? 'está atrasado' : 'estão atrasados'}</span>
+          <span className="text-xs font-bold whitespace-nowrap">Ver lista →</span>
+        </Link>
+      )}
+      {retorno && (
+        <div className="flex items-center justify-between gap-3 mb-4 px-4 py-3 rounded-2xl bg-white border border-gray-100 text-sm text-lr-navy">
+          <span>⏰ Mostrando só leads em aberto com retorno até hoje</span>
+          <Link href={`/admin/leads${buildLeadQuery({ ...current, retorno: false })}`} className="text-xs font-bold text-lr-ocean hover:underline">
+            Ver todos
+          </Link>
+        </div>
+      )}
 
       {/* Contadores por status */}
       <nav aria-label="Filtrar por status" className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
@@ -105,6 +129,7 @@ export default async function AdminLeadsPage({
       {/* Filtros */}
       <form method="get" className="bg-white rounded-2xl border border-gray-100 p-4 mb-4 grid gap-3 md:grid-cols-[2fr_1.5fr_1fr_1fr_auto] items-end">
         {status !== 'all' && <input type="hidden" name="status" value={status} />}
+        {retorno && <input type="hidden" name="retorno" value="pendente" />}
         <div>
           <label htmlFor="leads-q" className={labelCls}>Busca</label>
           <input id="leads-q" name="q" type="search" defaultValue={q} maxLength={100}
@@ -170,7 +195,8 @@ export default async function AdminLeadsPage({
           <ul className="divide-y divide-gray-50">
             {leads.map(lead => {
               const st    = STATUS_CONFIG[(lead.status ?? 'new') as LeadStatus] ?? STATUS_CONFIG.new
-              const waUrl = leadWhatsappUrl(lead.name, lead.phone)
+              const waUrl = leadWhatsappUrl(lead.name, lead.phone, lead.destinations?.name)
+              const fu    = followUpBadge(lead.follow_up_at, lead.status)
               const mailUrl = `mailto:${encodeURIComponent(lead.email).replace(/%40/g, '@')}?subject=${encodeURIComponent('Sua viagem com a Linha Reta Turismo')}`
 
               return (
@@ -186,6 +212,17 @@ export default async function AdminLeadsPage({
                         </span>
                         {lead.destinations?.name && (
                           <span className="text-xs text-gray-500">✈️ {lead.destinations.name}</span>
+                        )}
+                        {fu && (
+                          <span
+                            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold"
+                            style={{
+                              background: fu.tone === 'late' ? '#FF7A5925' : fu.tone === 'today' ? '#FFC24735' : '#00A7D815',
+                              color: '#003A5D',
+                            }}
+                          >
+                            ⏰ {fu.label}
+                          </span>
                         )}
                       </div>
 
@@ -226,7 +263,7 @@ export default async function AdminLeadsPage({
                     </div>
                   </div>
 
-                  <LeadActions lead={{ id: lead.id, name: lead.name, status: lead.status, admin_notes: lead.admin_notes }} />
+                  <LeadActions lead={{ id: lead.id, name: lead.name, status: lead.status, admin_notes: lead.admin_notes, follow_up_at: lead.follow_up_at }} />
                 </li>
               )
             })}

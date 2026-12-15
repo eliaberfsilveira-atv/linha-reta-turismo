@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Política de Privacidade — Linha Reta Turismo',
+  title: 'Política de Privacidade',
 }
 
 export default function PrivacidadePage() {
   return (
     <div className="max-w-3xl mx-auto px-6 py-20">
       <h1 className="font-display font-extrabold text-4xl text-lr-navy mb-2">Política de Privacidade</h1>
-      <p className="text-gray-400 text-sm mb-10">Última atualização: maio de 2025</p>
+      <p className="text-gray-500 text-sm mb-10">Última atualização: maio de 2025</p>
 
       <div className="prose prose-lg max-w-none prose-headings:font-display prose-headings:text-lr-navy prose-p:text-lr-ink-soft prose-a:text-lr-ocean">
 

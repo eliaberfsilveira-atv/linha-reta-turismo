@@ -188,3 +188,28 @@
   background-size: 200% 100%;
   animation: shimmer 1.5s ease-in-out infinite;
 }
+
+/* ── Entrada do hero em CSS puro ─────────────────────────────
+   Roda no primeiro paint, sem esperar hidratação do React
+   (antes o texto ficava opacity:0 até o JS carregar → LCP ~10s no 4G). */
+@keyframes lr-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes lr-word {
+  from { transform: translateY(110%); }
+  to   { transform: none; }
+}
+@keyframes lr-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.lr-rise { animation: lr-rise 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.lr-word { display: inline-block; animation: lr-word 0.65s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.lr-fade { animation: lr-fade 0.6s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lr-rise, .lr-word, .lr-fade { animation: none; }
+}
+
+@keyframes lr-page { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.lr-page { animation: lr-page 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .lr-page { animation: none; } }

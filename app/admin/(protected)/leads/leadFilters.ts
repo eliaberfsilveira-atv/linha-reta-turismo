@@ -27,6 +27,7 @@ export type LeadFilters = {
   destino: string  // uuid ou ''
   de: string       // YYYY-MM-DD ou ''
   ate: string      // YYYY-MM-DD ou ''
+  retorno: boolean // só leads em aberto com retorno marcado até hoje
   page: number
 }
 
@@ -61,6 +62,7 @@ export function parseLeadFilters(sp: RawSearchParams): LeadFilters {
     destino: UUID_RE.test(destino) ? destino : '',
     de:      validDate(first(sp.de)),
     ate:     validDate(first(sp.ate)),
+    retorno: first(sp.retorno) === 'pendente',
     page:    Number.isFinite(page) && page > 0 ? Math.min(page, 100000) : 1,
   }
 }
@@ -73,6 +75,7 @@ export function buildLeadQuery(f: Partial<LeadFilters>): string {
   if (f.destino) p.set('destino', f.destino)
   if (f.de) p.set('de', f.de)
   if (f.ate) p.set('ate', f.ate)
+  if (f.retorno) p.set('retorno', 'pendente')
   if (f.page && f.page > 1) p.set('page', String(f.page))
   const s = p.toString()
   return s ? `?${s}` : ''
@@ -90,17 +93,42 @@ interface Filterable<T> {
   or(filters: string): T
   gte(column: string, value: string): T
   lt(column: string, value: string): T
+  lte(column: string, value: string): T
+  in(column: string, values: readonly string[]): T
 }
 
 // Aplica busca, destino e período (o status é aplicado à parte, porque os
 // contadores por status reaproveitam os demais filtros).
-export function applyLeadFilters<T extends Filterable<T>>(query: T, f: Omit<LeadFilters, 'status' | 'page'>): T {
+export function applyLeadFilters<T extends Filterable<T>>(
+  query: T,
+  f: Omit<LeadFilters, 'status' | 'page' | 'retorno'> & { retorno?: boolean },
+): T {
   let q = query
+  if (f.retorno) q = q.lte('follow_up_at', todayRecife()).in('status', OPEN_STATUSES)
   if (f.q) q = q.or(`name.ilike.*${f.q}*,email.ilike.*${f.q}*,phone.ilike.*${f.q}*`)
   if (f.destino) q = q.eq('destination_id', f.destino)
   if (f.de) q = q.gte('created_at', `${f.de}T00:00:00${TZ_OFFSET}`)
   if (f.ate) q = q.lt('created_at', `${nextDay(f.ate)}T00:00:00${TZ_OFFSET}`)
   return q
+}
+
+// Leads que ainda pedem ação comercial
+export const OPEN_STATUSES = ['new', 'contacted'] as const
+
+/** Data de hoje em Recife no formato YYYY-MM-DD */
+export function todayRecife(offsetDays = 0): string {
+  const d = new Date(Date.now() + offsetDays * 86_400_000)
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Recife' }).format(d)
+}
+
+/** Selo do lembrete de retorno: atrasado / hoje / data futura */
+export function followUpBadge(date: string | null, status: string | null): { label: string; tone: 'late' | 'today' | 'future' } | null {
+  if (!date || !(OPEN_STATUSES as readonly string[]).includes(status ?? 'new')) return null
+  const today = todayRecife()
+  if (date < today)  return { label: 'Retorno atrasado', tone: 'late' }
+  if (date === today) return { label: 'Retornar hoje', tone: 'today' }
+  const [, m, d] = date.split('-')
+  return { label: `Retornar ${d}/${m}`, tone: 'future' }
 }
 
 // Normaliza telefone para o wa.me: só dígitos, com DDI 55 quando faltar.
@@ -112,11 +140,13 @@ export function whatsappDigits(phone: string | null | undefined): string | null 
   return null
 }
 
-export function leadWhatsappUrl(name: string, phone: string | null | undefined): string | null {
+export function leadWhatsappUrl(name: string, phone: string | null | undefined, destination?: string | null): string | null {
   const digits = whatsappDigits(phone)
   if (!digits) return null
   const firstName = name.trim().split(/\s+/)[0] || ''
-  const msg = `Olá ${firstName}! Aqui é da Linha Reta Turismo, recebemos seu contato pelo site.`
+  const msg = destination
+    ? `Olá ${firstName}! Aqui é da Linha Reta Turismo. Recebemos seu interesse em ${destination} pelo site — posso te ajudar a montar a viagem?`
+    : `Olá ${firstName}! Aqui é da Linha Reta Turismo, recebemos seu contato pelo site.`
   return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`
 }
 

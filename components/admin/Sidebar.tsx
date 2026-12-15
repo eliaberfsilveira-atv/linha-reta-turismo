@@ -16,7 +16,8 @@ const NAV = [
   { href: '/admin/email',    icon: '📧', label: 'Email Marketing' },
 ]
 
-export default function AdminSidebar() {
+/** pendingLeads: leads novos + retornos vencidos (contados no layout do servidor) */
+export default function AdminSidebar({ pendingLeads = 0 }: { pendingLeads?: number }) {
   const pathname = usePathname()
   const router   = useRouter()
   const supabase = createClient()
@@ -75,8 +76,17 @@ export default function AdminSidebar() {
                 color:      active ? '#00A7D8' : 'rgba(255,255,255,0.6)',
                 borderLeft: active ? '2px solid #00A7D8' : '2px solid transparent',
               }}>
-              <span className="text-base">{item.icon}</span>
+              <span className="text-base" aria-hidden="true">{item.icon}</span>
               {item.label}
+              {item.href === '/admin/leads' && pendingLeads > 0 && (
+                <span
+                  className="ml-auto min-w-[1.5rem] px-1.5 py-0.5 rounded-full text-[11px] font-bold text-center"
+                  style={{ background: '#FFC247', color: '#003A5D' }}
+                  aria-label={`${pendingLeads} ${pendingLeads === 1 ? 'lead pendente' : 'leads pendentes'}`}
+                >
+                  {pendingLeads > 99 ? '99+' : pendingLeads}
+                </span>
+              )}
             </Link>
           )
         })}

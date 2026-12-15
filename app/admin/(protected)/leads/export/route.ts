@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
 
   const sp: RawSearchParams = {}
   request.nextUrl.searchParams.forEach((v, k) => { if (!(k in sp)) sp[k] = v })
-  const { status, q, destino, de, ate } = parseLeadFilters(sp)
+  const { status, q, destino, de, ate, retorno } = parseLeadFilters(sp)
 
   const supabase = await createClient()
   const rows: LeadRow[] = []
@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
   for (let from = 0; from < MAX_ROWS; from += CHUNK) {
     let query = applyLeadFilters(
       supabase.from('leads').select('*, destinations(name)').order('created_at', { ascending: false }).order('id'),
-      { q, destino, de, ate },
+      { q, destino, de, ate, retorno },
     )
     if (status !== 'all') query = query.eq('status', status)
     const { data, error } = await query.range(from, from + CHUNK - 1)
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
     if (!data || data.length < CHUNK) break
   }
 
-  const header = ['Data', 'Nome', 'Email', 'Telefone', 'Destino', 'Origem', 'Status', 'Mensagem', 'Notas']
+  const header = ['Data', 'Nome', 'Email', 'Telefone', 'Destino', 'Origem', 'Status', 'Retornar em', 'Mensagem', 'Notas']
   const lines = [
     header.map(csvCell).join(';'),
     ...rows.map(l => [
@@ -55,6 +55,7 @@ export async function GET(request: NextRequest) {
       l.destinations?.name ?? '',
       (l.source && SOURCE_LABEL[l.source]) || l.source || '',
       STATUS_CONFIG[(l.status ?? 'new') as LeadStatus]?.label ?? l.status ?? '',
+      l.follow_up_at ? l.follow_up_at.split('-').reverse().join('/') : '',
       l.message,
       l.admin_notes,
     ].map(csvCell).join(';')),

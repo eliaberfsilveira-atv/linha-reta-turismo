@@ -18,10 +18,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const supabase = createPublicClient()
-  const { data } = await supabase.from('destinations').select('name, short_description').eq('slug', slug).single()
+  const { data } = await supabase.from('destinations').select('name, short_description, cover_image_url').eq('slug', slug).single()
   return {
-    title:       data ? `${data.name} — Linha Reta Turismo` : 'Destino',
+    title:       data ? `${data.name} — pacotes e roteiro` : 'Destino',
     description: data?.short_description || '',
+    alternates:  { canonical: `/destinos/${slug}` },
+    openGraph:   data?.cover_image_url ? { images: [{ url: data.cover_image_url, alt: data.name }] } : undefined,
   }
 }
 
@@ -45,6 +47,7 @@ export default async function DestinoPage({ params }: { params: Promise<{ slug: 
   return (
     <>
       <SchemaOrg type="destination" data={{ name: d.name, description: d.short_description, image: d.cover_image_url, price: d.base_price ?? undefined, slug: d.slug }} />
+      <SchemaOrg type="breadcrumb" items={[{ name: 'Destinos', path: '/destinos' }, { name: d.name, path: `/destinos/${d.slug}` }]} />
       {/* Hero */}
       <section className="relative h-[60vh] min-h-[400px]">
         {d.cover_image_url ? (
@@ -143,7 +146,7 @@ export default async function DestinoPage({ params }: { params: Promise<{ slug: 
               {/* Preço */}
               <div>
                 {hasPromo && d.base_price && (
-                  <div className="text-sm text-gray-400 line-through">{formatPrice(d.base_price)}</div>
+                  <div className="text-sm text-gray-500 line-through">{formatPrice(d.base_price)}</div>
                 )}
                 {displayPrice && (
                   <>
@@ -162,7 +165,7 @@ export default async function DestinoPage({ params }: { params: Promise<{ slug: 
                 Quero este pacote
               </a>
 
-              <div className="text-center text-xs text-gray-400">
+              <div className="text-center text-xs text-gray-500">
                 Resposta em até 48 horas · Sem compromisso
               </div>
 
@@ -195,7 +198,7 @@ export default async function DestinoPage({ params }: { params: Promise<{ slug: 
 
       {/* Breadcrumb back */}
       <div className="max-w-6xl mx-auto px-6 pb-10">
-        <Link href="/destinos" className="text-lr-ocean text-sm hover:underline">← Ver todos os destinos</Link>
+        <Link href="/destinos" className="text-lr-ocean-deep text-sm hover:underline">← Ver todos os destinos</Link>
       </div>
     </>
   )

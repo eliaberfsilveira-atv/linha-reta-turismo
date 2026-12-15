@@ -15,6 +15,7 @@ module.exports = {
           navy:     '#003A5D',
           'navy-deep': '#002438',
           ocean:    '#00A7D8',
+          'ocean-deep': '#007099', // ocean p/ TEXTO sobre fundo claro (contraste AA 5:1)
           sky:      '#BFEFFF',
           sand:     '#F8F4EA',
           'sand-warm': '#F1EADA',

@@ -101,7 +101,7 @@ export default function DestinationCard({ d }: { d: Destination }) {
         <div className="flex items-center justify-between">
           <div>
             {hasPromo && d.base_price && (
-              <div className="text-xs text-gray-400 line-through">{formatPrice(d.base_price)}</div>
+              <div className="text-xs text-gray-500 line-through">{formatPrice(d.base_price)}</div>
             )}
             {displayPrice && (
               <div className="font-display font-bold text-xl text-lr-navy">

@@ -5,7 +5,8 @@ import Image from 'next/image'
 import { formatDate, truncate } from '@/lib/utils'
 
 export const metadata: Metadata = {
-  title: 'Blog — Linha Reta Turismo',
+  title: 'Blog de viagem',
+  alternates: { canonical: '/blog' },
   description: 'Dicas de viagem, roteiros, destinos e tudo que você precisa saber para viajar melhor pelo Brasil.',
 }
 
@@ -39,7 +40,7 @@ export default async function BlogPage() {
             <div className="text-center py-20">
               <div className="text-4xl mb-4">✍️</div>
               <h2 className="font-display font-bold text-2xl text-lr-navy mb-2">Em breve</h2>
-              <p className="text-gray-400">Estamos preparando conteúdo incrível para você.</p>
+              <p className="text-gray-500">Estamos preparando conteúdo incrível para você.</p>
             </div>
           ) : (
             <>
@@ -56,15 +57,15 @@ export default async function BlogPage() {
                     </div>
                     <div className="p-8 flex flex-col justify-center">
                       {featured.category && (
-                        <span className="badge bg-lr-ocean/10 text-lr-ocean text-xs mb-3 capitalize">{featured.category}</span>
+                        <span className="badge bg-lr-ocean/10 text-lr-ocean-deep text-xs mb-3 capitalize">{featured.category}</span>
                       )}
-                      <h2 className="font-display font-extrabold text-3xl text-lr-navy leading-tight mb-3 group-hover:text-lr-ocean transition-colors">
+                      <h2 className="font-display font-extrabold text-3xl text-lr-navy leading-tight mb-3 group-hover:text-lr-ocean-deep transition-colors">
                         {featured.title}
                       </h2>
                       {featured.excerpt && (
                         <p className="text-lr-ink-soft leading-relaxed mb-4">{truncate(featured.excerpt, 160)}</p>
                       )}
-                      <div className="flex items-center gap-3 text-xs text-gray-400">
+                      <div className="flex items-center gap-3 text-xs text-gray-500">
                         {featured.published_at && <span>{formatDate(featured.published_at)}</span>}
                         {featured.reading_time_min && <span>· {featured.reading_time_min} min de leitura</span>}
                       </div>
@@ -87,15 +88,15 @@ export default async function BlogPage() {
                       </div>
                       <div className="p-5">
                         {post.category && (
-                          <span className="text-xs font-bold text-lr-ocean uppercase tracking-wider capitalize">{post.category}</span>
+                          <span className="text-xs font-bold text-lr-ocean-deep uppercase tracking-wider capitalize">{post.category}</span>
                         )}
-                        <h3 className="font-display font-bold text-lg text-lr-navy mt-1 mb-2 line-clamp-2 group-hover:text-lr-ocean transition-colors">
+                        <h3 className="font-display font-bold text-lg text-lr-navy mt-1 mb-2 line-clamp-2 group-hover:text-lr-ocean-deep transition-colors">
                           {post.title}
                         </h3>
                         {post.excerpt && (
                           <p className="text-gray-500 text-sm line-clamp-2">{post.excerpt}</p>
                         )}
-                        <div className="flex items-center gap-2 mt-3 text-xs text-gray-400">
+                        <div className="flex items-center gap-2 mt-3 text-xs text-gray-500">
                           {post.published_at && <span>{formatDate(post.published_at)}</span>}
                           {post.reading_time_min && <span>· {post.reading_time_min} min</span>}
                         </div>
