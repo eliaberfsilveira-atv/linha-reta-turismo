@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import Logo from '@/components/Logo'
+import Link from 'next/link'
 
 // Partícula flutuante
 function Particle({ delay, x, size, duration }: { delay: number; x: number; size: number; duration: number }) {
@@ -51,9 +52,18 @@ export default function AdminLoginPage() {
   const [loading,  setLoading]  = useState(false)
   const [error,    setError]    = useState('')
   const [shake,    setShake]    = useState(false)
+  const [notice,   setNotice]   = useState('')
   const router   = useRouter()
   const supabase = createClient()
   const reducedMotion = useReducedMotion()
+
+  // Mensagem após redefinir a senha (lida da URL sem useSearchParams para não exigir Suspense)
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('senha') === 'alterada') {
+      setNotice('Senha alterada. Entre com a nova senha.')
+      window.history.replaceState(null, '', '/admin/login')
+    }
+  }, [])
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
@@ -198,6 +208,13 @@ export default function AdminLoginPage() {
               />
             </div>
 
+            {notice && !error && (
+              <div role="status" className="px-3 py-2 rounded-xl text-xs font-medium"
+                style={{ background: 'rgba(46,139,87,0.18)', color: '#7FE0A8', border: '1px solid rgba(46,139,87,0.4)' }}>
+                ✓ {notice}
+              </div>
+            )}
+
             <AnimatePresence>
               {error && (
                 <motion.div
@@ -232,6 +249,12 @@ export default function AdminLoginPage() {
               )}
             </motion.button>
           </motion.form>
+
+          <div className="text-center mt-5">
+            <Link href="/admin/recuperar-senha" className="text-xs text-white/60 hover:text-white underline">
+              Esqueci minha senha
+            </Link>
+          </div>
         </motion.div>
 
         {/* Tagline */}

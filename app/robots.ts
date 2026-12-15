@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://linharetaturismo.com.br'
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.linharetaturismo.com.br'
 
 export default function robots(): MetadataRoute.Robots {
   return {

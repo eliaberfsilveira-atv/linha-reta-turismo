@@ -26,7 +26,7 @@ const playfair = Playfair_Display({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://linharetaturismo.com.br'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.linharetaturismo.com.br'),
   title: {
     default: 'Linha Reta Turismo — Do sonho ao destino, sem desvio.',
     template: '%s | Linha Reta Turismo',

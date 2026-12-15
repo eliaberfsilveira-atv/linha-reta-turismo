@@ -4,8 +4,8 @@ import { createServerClient } from '@supabase/ssr'
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // Login page — sempre deixa passar
-  if (pathname === '/admin/login') {
+  // Telas de acesso — sempre deixam passar (login e recuperação de senha)
+  if (['/admin/login', '/admin/recuperar-senha', '/admin/redefinir-senha'].includes(pathname)) {
     return NextResponse.next()
   }
 

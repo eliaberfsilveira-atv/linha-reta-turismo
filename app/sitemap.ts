@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next'
 import { createPublicClient } from '@/lib/supabase/public'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://linharetaturismo.com.br'
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.linharetaturismo.com.br'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = createPublicClient()
