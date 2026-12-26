@@ -28,7 +28,7 @@ export default async function DestinosPage() {
           Nossos destinos
         </h1>
         <p className="text-white/60 text-lg max-w-xl mx-auto">
-          Do Nordeste à Serra Gaúcha, cuide só de aproveitar. Nós cuidamos de tudo.
+          Do Nordeste à Serra Gaúcha. Viva experiências únicas. Conte conosco.
         </p>
       </section>
 
